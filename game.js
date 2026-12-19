@@ -5,19 +5,20 @@ const ui = Object.fromEntries(['level','score','lives','overlay','message','hint
 const W = 960, H = 480, FLOOR = 410, STEP = 1/120;
 const keys = {left:false,right:false,jump:false};
 let state = 'ready', level = 0, score = 0, lives = 3, world, player, camera = 0, jumpQueued = false, clock = 0;
-const animals = ['dog','cat','bird','dolphin','hamster','banana','star'];
+const animals = ['dog','cat','bird','dolphin','hamster','banana','star','poop'];
 let animal = 'dog', swimCooldown = 0, resumeAfterCloset = false;
-let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false, starUnlocked = false;
-let noticeTimer, giantTime = 0, digestTime = 0, levelTime = 0, bananaTimer = 0, invulnerable = 0;
+let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false, starUnlocked = false, poopUnlocked = false;
+let noticeTimer, giantTime = 0, digestTime = 0, intestineTime = 0, levelTime = 0, bananaTimer = 0, invulnerable = 0;
 let fallingBananas = [], runName = '', runId = '', menuResume = false;
-const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago'];
+const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago','Sanita'];
 const layouts = [
   {width:3400,gaps:[[690,805],[1480,1600],[2350,2470]], ledges:[[340,325,145],[520,270,120],[910,315,155],[1150,265,150],[1340,330,105],[1710,320,150],[1950,265,150],[2180,320,125],[2580,320,160],[2820,270,150],[3060,325,130]]},
   {width:3900,gaps:[[580,700],[1210,1350],[1980,2120],[2780,2920],[3350,3480]], ledges:[[300,320,130],[460,265,100],[790,325,145],[1010,270,150],[1390,320,155],[1650,265,145],[1840,325,100],[2220,320,160],[2470,260,150],[2650,325,100],[3000,320,150],[3170,270,120],[3560,320,150]]},
   {width:4300,gaps:[[620,755],[1300,1450],[2100,2250],[2820,2970],[3520,3670]], ledges:[[260,325,130],[450,270,140],[820,325,140],[1040,270,140],[1180,340,90],[1510,320,140],[1740,260,150],[1950,325,110],[2300,320,150],[2520,260,140],[2700,325,90],[3030,320,145],[3250,265,140],[3390,335,100],[3730,320,145],[3970,270,140]]},
   {width:3800,gaps:[[740,860],[1510,1650],[2370,2500],[3100,3240]], ledges:[[250,325,145],[490,270,145],[900,320,150],[1150,265,150],[1350,330,110],[1710,320,145],[1940,265,150],[2170,320,140],[2550,320,145],[2790,270,150],[2960,330,105],[3300,320,150],[3530,270,140]]},
   {width:4000,gaps:[[680,810],[1430,1570],[2200,2340],[3000,3150],[3530,3660]], ledges:[[260,325,145],[460,270,145],[850,320,150],[1080,265,150],[1270,330,115],[1620,320,145],[1860,265,150],[2080,325,105],[2390,320,145],[2630,270,150],[2840,325,110],[3200,320,150],[3420,270,110],[3700,320,150]]},
-  {width:3200,gaps:[],ledges:[[290,330,150],[580,275,145],[890,325,150],[1200,270,155],[1510,325,150],[1810,270,150],[2120,325,150],[2420,270,150],[2720,325,150]]}
+  {width:3200,gaps:[],ledges:[[290,330,150],[580,275,145],[890,325,150],[1200,270,155],[1510,325,150],[1810,270,150],[2120,325,150],[2420,270,150],[2720,325,150]]},
+  {width:3700,gaps:[[680,810],[1420,1560],[2210,2350],[2940,3080]],ledges:[[260,325,145],[460,270,145],[850,320,150],[1080,265,150],[1270,330,115],[1620,320,145],[1860,265,150],[2080,325,105],[2390,320,145],[2630,270,150],[2840,325,110],[3130,320,150],[3370,270,150]]}
 ];
 function build() {
   const l = layouts[level];
@@ -36,7 +37,8 @@ function build() {
     if (!l.gaps.some(([a,b])=>bx>a-85 && bx<b+85))
       balls.push({x:bx,home:bx,y:FLOOR-16,range:32,phase:bx*.01});
   }
-  const special=level===2 && !dolphinUnlocked ? {x:1810,y:220,taken:false} : null;
+  const special=level===2 && !dolphinUnlocked ? {x:1810,y:220,taken:false,kind:'dolphin'}
+    :level===6 && !poopUnlocked ? {x:1935,y:223,taken:false,kind:'poop'} : null;
   world = {width:l.width,solids,stars,balls,special,flag:l.width-95};
   resetPlayer();
 }
@@ -68,6 +70,10 @@ function checkStarUnlock() {
   if(score<100 || starUnlocked) return;
   starUnlocked=true;refreshChoices();
   notify('100 estrelas! A personagem estrela está no Vestuário.');
+}
+function unlockPoop() {
+  poopUnlocked=true;animal='poop';refreshChoices();
+  notify('Cócó desbloqueado! Já podes escolhê-lo no Vestuário.');
 }
 function overlay(title,hint,button) {
   ui.message.textContent=title;ui.hint.textContent=hint;ui.start.textContent=button;ui.overlay.hidden=false;
@@ -150,7 +156,7 @@ function update(dt) {
   }
   const special=world.special;
   if(special && !special.taken && Math.abs(p.x+p.w/2-special.x)<32 && Math.abs(p.y+p.h/2-special.y)<34) {
-    special.taken=true;unlockDolphin();
+    special.taken=true;if(special.kind==='poop') unlockPoop(); else unlockDolphin();
   }
   for(const ball of level===5?[]:world.balls) {
     ball.x=ball.home+Math.sin(clock*1.7+ball.phase)*ball.range;
@@ -169,6 +175,7 @@ function update(dt) {
     clearKeys();
     if(level===3){unlockHamster();state='giant';giantTime=0;ui.overlay.hidden=true;}
     else if(level===4){state='digest';digestTime=0;ui.overlay.hidden=true;}
+    else if(level===5){state='intestine';intestineTime=0;ui.overlay.hidden=true;}
     else if(level===layouts.length-1){state='won';overlay('Conseguiste!','Estrelas recolhidas: '+score,'Jogar outra vez');}
     else {state='next';overlay('Nível concluído!','Estrelas recolhidas: '+score,'Próximo nível');}
   }
@@ -237,6 +244,37 @@ function stomachRoom() {
   }
   oval(480,435,650,40,'#b55d6e');
 }
+function toiletRoom() {
+  const wall=ctx.createLinearGradient(0,0,0,H);
+  wall.addColorStop(0,'#b9dbe5');wall.addColorStop(1,'#e3eff0');
+  ctx.fillStyle=wall;ctx.fillRect(0,0,W,H);
+  for(let i=-1;i<13;i++){
+    const x=i*90-(camera*.16%90);
+    rect(x,0,3,365,'#94b9c9');rect(x+4,0,2,365,'#edf6f5');
+  }
+  for(let y=60;y<365;y+=75) rect(0,y,W,3,'#9cc1cf');
+  for(let i=-1;i<4;i++){
+    const x=i*470-(camera*.28%470);
+    rect(x+18,133,102,112,'#c9dce1');rect(x+23,128,92,9,'#f5f8f2');
+    rect(x+28,145,13,6,'#91aebc');
+    oval(x+150,242,94,22,'#adc6ce');oval(x+150,234,91,19,'#f5f8f2');
+    oval(x+150,233,70,12,'#72bcd2');oval(x+157,231,51,6,'#a2d9e2');
+    polygon([[x+75,247],[x+223,247],[x+195,291],[x+177,305],[x+181,333],[x+114,333],[x+122,301],[x+96,286]],'#cbdde1');
+    curve([x+87,254,x+108,280,x+120,285,x+137,290],'#eff7f3',5);
+  }
+  rect(0,363,W,47,'#9bbdc9');
+  for(let i=-1;i<15;i++) rect(i*75-(camera*.4%75),363,3,47,'#759daa');
+}
+function poopArt() {
+  oval(-7,34,5,3,'#633c28');oval(7,34,5,3,'#633c28');
+  oval(0,25,15,8,'#875035');oval(0,18,12,8,'#a66b42');
+  oval(1,11,8,7,'#b77949');
+  ctx.fillStyle='#b77949';ctx.beginPath();ctx.moveTo(-5,9);
+  ctx.quadraticCurveTo(5,5,1,-2);ctx.quadraticCurveTo(13,4,6,12);ctx.fill();
+  curve([-11,22,-5,25,5,25,11,22],'#71432c',1.5);
+  oval(-4,16,2,3,'#302b29');oval(5,16,2,3,'#302b29');
+  curve([-3,21,0,24,3,24,6,21],'#4c3028',1.5);
+}
 function bananaArt() {
   ctx.fillStyle='#ffdc43';ctx.beginPath();ctx.moveTo(-12,4);
   ctx.bezierCurveTo(-18,20,-7,31,9,27);
@@ -273,6 +311,7 @@ function backdrop() {
   if(level===3){hamsterRoom();return;}
   if(level===4){mouthRoom();return;}
   if(level===5){stomachRoom();return;}
+  if(level===6){toiletRoom();return;}
   const palettes=[['#68bde7','#dcf4d0'],['#587bc2','#ffcf9c'],['#147aaf','#063c71']];
   const [top,bottom]=palettes[level];
   const sky=ctx.createLinearGradient(0,0,0,H);
@@ -438,6 +477,8 @@ function drawAnimal(kind,x,y,face,t) {
     curve([-4,19,-1,22,2,22,5,19],'#80552d',1.8);
     curve([-5,28,-6,32,-7,34,-9,35],'#d49529',3);
     curve([5,28,6,32,7,34,9,35],'#d49529',3);
+  } else if(kind==='poop') {
+    poopArt();
   }
   ctx.restore();
 }
@@ -494,23 +535,87 @@ function digestScene() {
   ctx.font='bold 16px system-ui';ctx.fillText('Faringe',255,150);
   ctx.fillText('Esófago',405,285);ctx.fillText('Estômago',655,435);
 }
+function intestineScene() {
+  const t=Math.min(1,intestineTime/6);
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#f8d7c3');bg.addColorStop(1,'#c98e9f');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const small=[130,115,300,90,120,180,285,175];
+  const coil=[285,175,380,195,120,230,290,245];
+  const large=[290,245,440,280,530,155,520,260];
+  const exit=[520,260,540,350,630,290,665,352];
+  for(const path of [small,coil]) {curve(path,'#a85e70',39);curve(path,'#e99da5',29);}
+  for(const path of [large,exit]) {curve(path,'#96536a',52);curve(path,'#d98997',39);}
+  oval(665,355,13,9,'#865269');
+  oval(812,407,83,18,'#b8cbd0');oval(812,397,81,18,'#f5f8f2');
+  oval(812,396,60,10,'#72bcd2');
+  polygon([[747,410],[875,410],[849,444],[772,444]],'#cbdde1');
+  function point(a,u) {
+    const v=1-u;
+    return [v*v*v*a[0]+3*v*v*u*a[2]+3*v*u*u*a[4]+u*u*u*a[6],
+      v*v*v*a[1]+3*v*v*u*a[3]+3*v*u*u*a[5]+u*u*u*a[7]];
+  }
+  const paths=[small,coil,large,exit], progress=Math.min(3.999,t*4.6);
+  const pos=t>.87?[665+(t-.87)/.13*147,352+(t-.87)/.13*44]:point(paths[Math.floor(progress)],progress%1);
+  ctx.save();ctx.translate(pos[0],pos[1]);ctx.scale(.7,.7);
+  drawAnimal(animal,0,-18,1,clock);ctx.restore();
+  ctx.fillStyle='#65344a';ctx.font='bold 21px system-ui';ctx.textAlign='left';
+  ctx.fillText('A caminho da sanita',24,35);ctx.font='bold 16px system-ui';
+  ctx.fillText('Intestino delgado',75,82);ctx.fillText('Intestino grosso',370,142);
+  ctx.fillText('Ânus',650,331);ctx.fillText('Sanita',790,462);
+}
+function intestineScene() {
+  const t=Math.min(1,intestineTime/6);
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#f8d7c3');bg.addColorStop(1,'#c98e9f');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const paths=[
+    [130,115,300,90,120,180,285,175],
+    [285,175,380,195,120,230,290,245],
+    [290,245,440,280,530,155,520,260],
+    [520,260,540,350,630,290,665,352]
+  ];
+  paths.forEach((path,i)=>{
+    curve(path,i<2?'#a85e70':'#96536a',i<2?39:52);
+    curve(path,i<2?'#e99da5':'#d98997',i<2?29:39);
+  });
+  oval(665,355,13,9,'#865269');
+  oval(812,407,83,18,'#b8cbd0');oval(812,397,81,18,'#f5f8f2');
+  oval(812,396,60,10,'#72bcd2');
+  polygon([[747,410],[875,410],[849,444],[772,444]],'#cbdde1');
+  function point(a,u) {
+    const v=1-u;
+    return [v*v*v*a[0]+3*v*v*u*a[2]+3*v*u*u*a[4]+u*u*u*a[6],
+      v*v*v*a[1]+3*v*v*u*a[3]+3*v*u*u*a[5]+u*u*u*a[7]];
+  }
+  const progress=Math.min(3.999,t/.87*4);
+  const pos=t>.87?[665+(t-.87)/.13*147,352+(t-.87)/.13*44]:point(paths[Math.floor(progress)],progress%1);
+  ctx.save();ctx.translate(pos[0],pos[1]);ctx.scale(.7,.7);
+  drawAnimal(animal,0,-18,1,clock);ctx.restore();
+  ctx.fillStyle='#65344a';ctx.font='bold 21px system-ui';ctx.textAlign='left';
+  ctx.fillText('A caminho da sanita',24,35);ctx.font='bold 16px system-ui';
+  ctx.fillText('Intestino delgado',75,82);ctx.fillText('Intestino grosso',370,142);
+  ctx.fillText('Ânus',650,331);ctx.fillText('Sanita',790,462);
+}
 function draw() {
   if(state==='giant'){giantScene();return;}
   if(state==='digest'){digestScene();return;}
+  if(state==='intestine'){intestineScene();return;}
+  if(state==='intestine'){intestineScene();return;}
   backdrop();
   ctx.save();ctx.translate(-Math.round(camera),0);
   for(const s of world.solids) {
     if(s.x+s.w<camera || s.x>camera+W) continue;
-    const underwater=level===2, stadium=level===1, cage=level===3, mouth=level===4;
-    rect(s.x,s.y,s.w,s.h,mouth?'#a84f68':cage?'#b18453':underwater?'#315b79':stadium?'#52637a':'#80543f');
-    rect(s.x,s.y+10,s.w,5,mouth?'#ce7181':cage?'#d6a86e':underwater?'#447e94':stadium?'#728298':'#a96e48');
-    rect(s.x,s.y,s.w,10,mouth?'#d77688':cage?'#dfb97d':underwater?'#31a6a4':stadium?'#318d54':'#3f9f70');
-    rect(s.x,s.y,s.w,3,mouth?'#efa0aa':cage?'#f2d394':underwater?'#72dfcb':stadium?'#8be28b':'#83d89a');
+    const underwater=level===2, stadium=level===1, cage=level===3, mouth=level===4, toilet=level===6;
+    rect(s.x,s.y,s.w,s.h,toilet?'#b9d1da':mouth?'#a84f68':cage?'#b18453':underwater?'#315b79':stadium?'#52637a':'#80543f');
+    rect(s.x,s.y+10,s.w,5,toilet?'#dce9ea':mouth?'#ce7181':cage?'#d6a86e':underwater?'#447e94':stadium?'#728298':'#a96e48');
+    rect(s.x,s.y,s.w,10,toilet?'#edf6f3':mouth?'#d77688':cage?'#dfb97d':underwater?'#31a6a4':stadium?'#318d54':'#3f9f70');
+    rect(s.x,s.y,s.w,3,toilet?'#ffffff':mouth?'#efa0aa':cage?'#f2d394':underwater?'#72dfcb':stadium?'#8be28b':'#83d89a');
     ctx.fillStyle='#10233b22';ctx.fillRect(s.x,s.y+15,s.w,4);
     for(let x=Math.max(s.x+10,Math.floor(camera/32)*32);x<s.x+s.w-5 && x<camera+W;x+=32) {
-      rect(x,s.y+22,8,4,mouth?'#c86d80':cage?'#d5a36d':underwater?'#4b8fa1':stadium?'#8793a7':'#a87554');
-      rect(x+12,s.y+36,5,4,mouth?'#873c55':cage?'#8e653e':underwater?'#254760':stadium?'#394b64':'#694633');
-      if(!stadium && !cage && !mouth && s.y<420) {
+      rect(x,s.y+22,8,4,toilet?'#d8e6e8':mouth?'#c86d80':cage?'#d5a36d':underwater?'#4b8fa1':stadium?'#8793a7':'#a87554');
+      rect(x+12,s.y+36,5,4,toilet?'#9ebbc6':mouth?'#873c55':cage?'#8e653e':underwater?'#254760':stadium?'#394b64':'#694633');
+      if(!stadium && !cage && !mouth && !toilet && s.y<420) {
         oval(x+5,s.y+5,7,2,underwater?'#63cabc':'#65b97a');
         if(!underwater) {
           curve([x,s.y+3,x-1,s.y-2,x-3,s.y-4,x-4,s.y-6],'#62bb7c',1.5);
@@ -524,13 +629,14 @@ function draw() {
   }
   if(world.special && !world.special.taken) {
     const s=world.special, y=s.y+Math.sin(clock*3)*4;
+    const brown=s.kind==='poop';
     const halo=ctx.createRadialGradient(s.x,y,4,s.x,y,38);
-    halo.addColorStop(0,'#ffffffaa');halo.addColorStop(1,'#ffffff00');
+    halo.addColorStop(0,brown?'#dbad7faa':'#ffffffaa');halo.addColorStop(1,'#ffffff00');
     circle(s.x,y,38,halo);
-    starShape(s.x,y+2,21,'#647482');starShape(s.x,y,19,'#f8f8f5');
-    starShape(s.x,y,11,'#b4bcc4');
+    starShape(s.x,y+2,21,brown?'#573923':'#647482');starShape(s.x,y,19,brown?'#b47a45':'#f8f8f5');
+    starShape(s.x,y,11,brown?'#80502d':'#b4bcc4');
     ctx.fillStyle='#ffffff';ctx.font='bold 12px system-ui';ctx.textAlign='center';
-    ctx.fillText('Golfinho',s.x,y-29);
+    ctx.fillText(brown?'Cócó':'Golfinho',s.x,y-29);
   }
   rect(world.flag,FLOOR-105,5,105,'#35445c');
   ctx.fillStyle='#ffbc4c';ctx.beginPath();ctx.moveTo(world.flag+5,FLOOR-104);ctx.lineTo(world.flag+57,FLOOR-88);ctx.lineTo(world.flag+5,FLOOR-72);ctx.fill();
@@ -592,18 +698,18 @@ function showMenu(view) {
 }
 function startNewRun(name) {
   runId=newId();runName=name;level=0;score=0;lives=3;
-  dolphinUnlocked=hamsterUnlocked=bananaUnlocked=starUnlocked=false;animal='dog';
+  dolphinUnlocked=hamsterUnlocked=bananaUnlocked=starUnlocked=poopUnlocked=false;animal='dog';
   resetLevelExtras();build();clearKeys();refreshChoices();
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();updateRunLabel();
 }
 function snapshot() {
   return {
     version:1,id:runId,name:runName,updated:Date.now(),level,score,lives,animal,
-    unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked,star:starUnlocked},
+    unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked,star:starUnlocked,poop:poopUnlocked},
     state:state==='paused'?'playing':state,player:{...player},camera,clock,
     stars:world.stars.map(s=>s.taken),balls:world.balls.map(b=>b.x),
     special:world.special?{...world.special}:null,
-    fallingBananas:fallingBananas.map(b=>({...b})),levelTime,bananaTimer,invulnerable,swimCooldown,giantTime,digestTime,
+    fallingBananas:fallingBananas.map(b=>({...b})),levelTime,bananaTimer,invulnerable,swimCooldown,giantTime,digestTime,intestineTime,
     overlay:{title:ui.message.textContent,hint:ui.hint.textContent,button:ui.start.textContent}
   };
 }
@@ -619,22 +725,24 @@ function saveRun(name) {
 }
 function loadRun(data) {
   if(!data || data.version!==1 || !Number.isInteger(data.level) || !layouts[data.level] ||
-    !data.player || !Array.isArray(data.stars) || !['playing','next','giant','digest','over','won'].includes(data.state)) {
+    !data.player || !Array.isArray(data.stars) || !['playing','next','giant','digest','intestine','over','won'].includes(data.state)) {
     saveStatus.textContent='Este jogo guardado não pode ser aberto.';return;
   }
   runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
   dolphinUnlocked=!!data.unlocks?.dolphin;hamsterUnlocked=!!data.unlocks?.hamster;bananaUnlocked=!!data.unlocks?.banana;
   starUnlocked=!!data.unlocks?.star || score>=100;
+  poopUnlocked=!!data.unlocks?.poop;
   animal=animals.includes(data.animal)?data.animal:'dog';
-  if((animal==='dolphin'&&!dolphinUnlocked)||(animal==='hamster'&&!hamsterUnlocked)||(animal==='banana'&&!bananaUnlocked)||(animal==='star'&&!starUnlocked)) animal='dog';
+  if((animal==='dolphin'&&!dolphinUnlocked)||(animal==='hamster'&&!hamsterUnlocked)||(animal==='banana'&&!bananaUnlocked)||(animal==='star'&&!starUnlocked)||(animal==='poop'&&!poopUnlocked)) animal='dog';
   build();player={...data.player};camera=data.camera;clock=data.clock;
   world.stars.forEach((s,i)=>s.taken=!!data.stars[i]);
   world.balls.forEach((b,i)=>{if(Number.isFinite(data.balls?.[i])) b.x=data.balls[i];});
   if(world.special && data.special) world.special={...data.special};
   fallingBananas=Array.isArray(data.fallingBananas)?data.fallingBananas.map(b=>({...b})):[];
   levelTime=data.levelTime||0;bananaTimer=data.bananaTimer||0;invulnerable=data.invulnerable||0;
-  swimCooldown=data.swimCooldown||0;giantTime=data.giantTime||0;digestTime=data.digestTime||0;
+  swimCooldown=data.swimCooldown||0;giantTime=data.giantTime||0;digestTime=data.digestTime||0;intestineTime=data.intestineTime||0;
   state=data.state;clearKeys();refreshChoices();hud();updateRunLabel();
+  if(state==='won' && level===5){state='intestine';intestineTime=0;}
   if(state==='next'||state==='over'||state==='won') {
     const o=data.overlay||{};overlay(o.title||'Partida',o.hint||'',o.button||'Continuar');
   } else ui.overlay.hidden=true;
@@ -714,6 +822,11 @@ function refreshChoices() {
       button.querySelector('span').textContent=starUnlocked?'Estrela':'Estrela · 100 estrelas';
       button.title=starUnlocked?'Estrela':'Recolhe 100 estrelas';
     }
+    if(kind==='poop') {
+      button.disabled=!poopUnlocked;
+      button.querySelector('span').textContent=poopUnlocked?'Cócó':'Cócó · estrela castanha';
+      button.title=poopUnlocked?'Cócó':'Encontra a estrela castanha no nível 7';
+    }
     const preview=button.querySelector('canvas'), original=ctx;
     ctx=preview.getContext('2d');
     ctx.clearRect(0,0,preview.width,preview.height);
@@ -752,6 +865,12 @@ function frame(t) {
     digestTime+=elapsed;
     if(digestTime>=4.5) {
       state='next';overlay('Nível 6 · Estômago','Evita as bananas que caem.','Entrar no nível 6');
+    }
+  }
+  if(state==='intestine' && !document.getElementById('save-dialog').open) {
+    intestineTime+=elapsed;
+    if(intestineTime>=6) {
+      state='next';overlay('Nível 7 · Sanita','Encontra a estrela castanha para desbloquear uma personagem.','Entrar no nível 7');
     }
   }
   if(state==='playing'){acc+=elapsed;while(acc>=STEP && state==='playing'){update(STEP);acc-=STEP;}}

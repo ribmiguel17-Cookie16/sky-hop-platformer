@@ -17,6 +17,8 @@ No final do nível 5, a animação mostra a passagem pela faringe e pelo esófag
 
 Ao recolher 100 estrelas, desbloqueias a personagem estrela com cara no Vestuário. Um jogo novo começa com os desbloqueios e a contagem a zero.
 
+Depois do nível 6, uma animação leva a personagem pelo intestino delgado e grosso até à sanita. No nível 7, recolhe a estrela castanha para desbloquear a personagem cócó.
+
 As partidas ficam no armazenamento local deste navegador. Limpar os dados do site também pode apagar os jogos guardados.
 
 ## Jogar
