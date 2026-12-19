@@ -192,17 +192,20 @@ function football(ball) {
   }
   ctx.restore();
 }
-function ronaldo(p,bob) {
+function dog(p,bob) {
   ctx.save();ctx.translate(Math.round(p.x+p.w/2),Math.round(p.y+bob));ctx.scale(p.face,1);
-  // Stylized Portugal kit, dark swept hair and number 7.
-  rect(-10,15,20,13,'#c92837');rect(-10,16,5,12,'#25754c');
-  rect(-13,17,4,10,'#d99a68');rect(10,17,4,10,'#d99a68');
-  rect(-9,27,18,5,'#26384c');rect(-8,32,6,4,'#d99a68');rect(3,32,6,4,'#d99a68');
-  rect(-10,35,9,3,'#ecf0f3');rect(2,35,10,3,'#ecf0f3');
-  rect(-10,1,21,15,'#dfa574');rect(-12,1,4,11,'#cc8b5d');
-  rect(-11,-5,22,7,'#252537');rect(-9,-8,17,5,'#252537');rect(6,-6,7,5,'#252537');
-  rect(4,4,3,3,'#29283a');rect(7,11,4,2,'#9b6348');
-  ctx.fillStyle='#fff5d8';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('7',2,26);
+  const fur='#d99443', light='#f6c77e', dark='#79452b';
+  // Tail, body and paws
+  polygon([[-9,24],[-17,18],[-18,13],[-14,15],[-7,21]],fur);
+  rect(-10,19,20,12,fur);rect(-7,24,15,6,light);
+  rect(-9,29,6,7,dark);rect(4,29,6,7,dark);
+  rect(-10,34,8,3,light);rect(3,34,8,3,light);
+  // Head, floppy ear, muzzle and collar
+  rect(-7,1,19,17,fur);rect(-5,-2,14,5,light);
+  rect(-11,2,7,15,dark);rect(-9,14,5,4,dark);
+  rect(7,9,9,8,light);rect(13,8,4,4,'#332b31');
+  rect(5,4,3,4,'#292633');rect(6,4,1,1,'#ffffff');
+  rect(-5,17,15,4,'#238f95');circle(5,22,2.5,'#ffe085');
   ctx.restore();
 }
 function draw() {
@@ -227,7 +230,7 @@ function draw() {
   ctx.fillStyle='#ffbc4c';ctx.beginPath();ctx.moveTo(world.flag+5,FLOOR-104);ctx.lineTo(world.flag+57,FLOOR-88);ctx.lineTo(world.flag+5,FLOOR-72);ctx.fill();
   for(const ball of world.balls) if(ball.x>camera-20 && ball.x<camera+W+20) football(ball);
   const p=player, bob=p.ground && Math.abs(p.vx)>30 ? Math.sin(clock*20)*2 : 0;
-  ronaldo(p,bob);
+  dog(p,bob);
   ctx.restore();
 }
 build();hud();
