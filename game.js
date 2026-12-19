@@ -800,7 +800,9 @@ function loadRun(data) {
     saveStatus.textContent='Este jogo guardado não pode ser aberto.';return;
   }
   runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
-  dolphinUnlocked=!!data.unlocks?.dolphin;hamsterUnlocked=!!data.unlocks?.hamster;bananaUnlocked=!!data.unlocks?.banana;
+  dolphinUnlocked=!!data.unlocks?.dolphin;hamsterUnlocked=!!data.unlocks?.hamster;
+  bananaUnlocked=!!data.unlocks?.banana || level>5 ||
+    (level===5 && ['intestine','next','won'].includes(data.state));
   starUnlocked=!!data.unlocks?.star || score>=100;
   poopUnlocked=!!data.unlocks?.poop;
   ratUnlocked=!!data.unlocks?.rat;
@@ -889,6 +891,11 @@ function refreshChoices() {
       button.disabled=!hamsterUnlocked;
       button.querySelector('span').textContent=hamsterUnlocked?'Hamster':'Hamster · bloqueado';
       button.title=hamsterUnlocked?'Hamster':'Termina o nível 4';
+    }
+    if(kind==='banana') {
+      button.disabled=!bananaUnlocked;
+      button.querySelector('span').textContent=bananaUnlocked?'Banana':'Banana · bloqueada';
+      button.title=bananaUnlocked?'Banana':'Termina o nível 6';
     }
     if(kind==='star') {
       button.disabled=!starUnlocked;
