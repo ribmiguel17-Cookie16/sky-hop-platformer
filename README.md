@@ -1,6 +1,6 @@
 # Sky Hop
 
-Jogo de plataformas em HTML, CSS e JavaScript puro. Explora três níveis, recolhe estrelas e chega à bandeira.
+Jogo de plataformas em HTML, CSS e JavaScript puro. Uma versão desenhada de Cristiano Ronaldo atravessa a Terra, um estádio com três lugares em destaque e o fundo do mar. Evita as bolas de futebol móveis, recolhe estrelas e chega à bandeira.
 
 ## Jogar
 
