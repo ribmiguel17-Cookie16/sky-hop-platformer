@@ -5,7 +5,10 @@ const ui = Object.fromEntries(['level','score','lives','overlay','message','hint
 const W = 960, H = 480, FLOOR = 410, STEP = 1/120;
 const keys = {left:false,right:false,jump:false};
 let state = 'ready', level = 0, score = 0, lives = 3, world, player, camera = 0, jumpQueued = false, clock = 0;
-const animals = ['dog','cat','bird','dolphin','hamster','banana','star','poop','rat','shooting'];
+const animals = ['dog','cat','bird','dolphin','hamster','banana','star','poop','rat','shooting','glasses','chicken','square'];
+const shopPrices={glasses:1000,chicken:900,square:1400};
+const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro'};
+let purchases={glasses:false,chicken:false,square:false}, spentStars=0, resumeAfterShop=false;
 let animal = 'dog', swimCooldown = 0, resumeAfterCloset = false;
 let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false, starUnlocked = false, poopUnlocked = false, ratUnlocked = false, shootingUnlocked = false;
 let noticeTimer, giantTime = 0, digestTime = 0, intestineTime = 0, oceanTime = 0, beachTime = 0, levelTime = 0, bananaTimer = 0, invulnerable = 0;
@@ -35,14 +38,6 @@ function build() {
   for (let px=90;px<l.width-110;px+=105) {
     if (!l.gaps.some(([a,b])=>px>a-35 && px<b+35)) stars.push({x:px,y:FLOOR-30,taken:false});
   }
-  // Extra trails are appended so older saves keep their original star indices.
-  for(let px=90;px<l.width-110;px+=105) {
-    for(const dx of [-28,28]) {
-      const sx=px+dx;
-      if(!l.gaps.some(([a,b])=>sx>a-25 && sx<b+25))
-        stars.push({x:sx,y:FLOOR-30,taken:false,small:true});
-    }
-  }
   const balls = [];
   for (let bx=420; bx<l.width-160; bx+=340) {
     if (!l.gaps.some(([a,b])=>bx>a-85 && bx<b+85))
@@ -58,7 +53,8 @@ function resetPlayer() {
   camera=0; jumpQueued=false;swimCooldown=0;
 }
 function resetLevelExtras(){levelTime=0;bananaTimer=0;invulnerable=0;fallingBananas=[];}
-function hud() {ui.level.textContent='Nível '+(level+1)+' · '+levelNames[level];ui.score.textContent='★ '+score;ui.lives.textContent='Vidas '+lives;}
+function balance(){return Math.max(0,score-spentStars);}
+function hud() {ui.level.textContent='Nível '+(level+1)+' · '+levelNames[level];ui.score.textContent='★ '+balance();ui.score.title='Estrelas disponíveis · Total recolhido: '+score;ui.lives.textContent='Vidas '+lives;}
 function notify(message) {
   const notice=document.getElementById('notice');
   notice.textContent=message;notice.classList.add('visible');
@@ -113,7 +109,7 @@ function setKey(key,down) {
 }
 const map = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump'};
 window.addEventListener('keydown',e=>{
-  if(document.getElementById('closet').open || document.getElementById('save-dialog').open) return;
+  if(document.getElementById('closet').open || document.getElementById('save-dialog').open || document.getElementById('shop-dialog').open) return;
   if (map[e.code]) {if(state==='playing'){e.preventDefault();setKey(map[e.code],true);}}
   if (e.code==='KeyP' && !e.repeat) pause();
 });
@@ -631,6 +627,32 @@ function drawAnimal(kind,x,y,face,t) {
     curve([-1,20,2,23,5,23,8,19],'#4f4194',1.8);
     curve([-2,29,-3,32,-5,34,-7,35],'#6558c6',3);
     curve([7,29,8,32,10,34,11,35],'#6558c6',3);
+  } else if(kind==='glasses') {
+    curve([-7,26,-8,30,-9,33,-11,35],'#445675',3);
+    curve([7,26,8,30,9,33,11,35],'#445675',3);
+    oval(0,16,17,13,'#e8b77c');
+    for(const x of [-8,8]) {
+      oval(x,13,8,7,'#253951');oval(x,13,5.5,4.5,'#8dcbe2');
+      curve([x-3,11,x-1,9,x+1,9,x+3,10],'#e1f7ff',1.4);
+    }
+    curve([-2,12,-1,10,1,10,2,12],'#253951',2);
+    curve([-4,22,-1,25,2,25,5,21],'#865b42',1.8);
+  } else if(kind==='chicken') {
+    curve([-5,27,-5,31,-6,34,-9,35],'#d3892a',3);
+    curve([6,27,6,31,8,34,10,35],'#d3892a',3);
+    polygon([[-10,22],[-19,15],[-16,26],[-8,29]],'#e3a926');
+    oval(0,23,13,10,'#f4c735');oval(2,25,8,6,'#ffe58b');
+    oval(5,11,10,10,'#ffda48');
+    for(const x of [1,6,10]) oval(x,2,3,4,'#e86143');
+    polygon([[13,12],[20,15],[13,17]],'#e28c28');
+    oval(12,19,3,4,'#e86143');oval(8,9,2,2.7,'#33313a');
+    oval(-4,23,8,4,'#e6ad28');
+  } else if(kind==='square') {
+    curve([-7,27,-7,31,-8,34,-11,35],'#694a35',3);
+    curve([7,27,7,31,8,34,11,35],'#694a35',3);
+    rect(-16,0,32,29,'#8b613d');rect(-13,3,26,23,'#f0cf8b');
+    rect(-11,5,22,19,'#91b9cd');oval(-5,12,2,3,'#354558');oval(5,12,2,3,'#354558');
+    curve([-5,18,-2,22,2,22,5,18],'#354558',1.8);
   }
   ctx.restore();
 }
@@ -779,7 +801,7 @@ function draw() {
     }
   }
   for(const s of world.stars) if(!s.taken && s.x>camera-20 && s.x<camera+W+20) {
-    const r=s.small?7:12;
+    const r=12;
     starShape(s.x,s.y+Math.sin(clock*4+s.x)*2,r,'#b16d28');starShape(s.x,s.y-2+Math.sin(clock*4+s.x)*2,r-2,'#ffe16a');
   }
   if(world.special && !world.special.taken) {
@@ -858,12 +880,13 @@ function showMenu(view) {
 function startNewRun(name) {
   runId=newId();runName=name;level=0;score=0;lives=3;
   dolphinUnlocked=hamsterUnlocked=bananaUnlocked=starUnlocked=poopUnlocked=ratUnlocked=shootingUnlocked=false;animal='dog';
+  purchases={glasses:false,chicken:false,square:false};spentStars=0;
   resetLevelExtras();build();clearKeys();refreshChoices();
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();updateRunLabel();
 }
 function snapshot() {
   return {
-    version:1,id:runId,name:runName,updated:Date.now(),level,score,lives,animal,
+    version:1,id:runId,name:runName,updated:Date.now(),level,score,lives,animal,spentStars,purchases:{...purchases},
     unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked,star:starUnlocked,poop:poopUnlocked,rat:ratUnlocked,shooting:shootingUnlocked},
     state:state==='paused'?'playing':state,player:{...player},camera,clock,
     stars:world.stars.map(s=>s.taken),balls:world.balls.map(b=>b.x),
@@ -888,6 +911,8 @@ function loadRun(data) {
     saveStatus.textContent='Este jogo guardado não pode ser aberto.';return;
   }
   runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
+  purchases={glasses:!!data.purchases?.glasses,chicken:!!data.purchases?.chicken,square:!!data.purchases?.square};
+  spentStars=Number.isFinite(data.spentStars)?Math.max(0,Math.min(score,data.spentStars)):0;
   dolphinUnlocked=!!data.unlocks?.dolphin;hamsterUnlocked=!!data.unlocks?.hamster;
   bananaUnlocked=!!data.unlocks?.banana || level>5 ||
     (level===5 && ['intestine','next','won'].includes(data.state));
@@ -897,6 +922,7 @@ function loadRun(data) {
   shootingUnlocked=!!data.unlocks?.shooting || score>=1000;
   animal=animals.includes(data.animal)?data.animal:'dog';
   if((animal==='dolphin'&&!dolphinUnlocked)||(animal==='hamster'&&!hamsterUnlocked)||(animal==='banana'&&!bananaUnlocked)||(animal==='star'&&!starUnlocked)||(animal==='poop'&&!poopUnlocked)||(animal==='rat'&&!ratUnlocked)||(animal==='shooting'&&!shootingUnlocked)) animal='dog';
+  if(Object.hasOwn(shopPrices,animal) && !purchases[animal]) animal='dog';
   build();player={...data.player};camera=data.camera;clock=data.clock;
   world.stars.forEach((s,i)=>s.taken=!!data.stars[i]);
   world.balls.forEach((b,i)=>{if(Number.isFinite(data.balls?.[i])) b.x=data.balls[i];});
@@ -917,7 +943,7 @@ function confirmRestart(data) {
   nameForm.hidden=true;saveList.hidden=false;saveList.replaceChildren();saveStatus.textContent='';
   document.getElementById('save-title').textContent='Reiniciar jogo';
   const text=document.createElement('p');
-  text.textContent='Reiniciar "'+data.name+'" no nível 1? Manténs os animais e as '+data.score+' estrelas. O progresso guardado desta partida será substituído.';
+  text.textContent='Reiniciar "'+data.name+'" no nível 1? Manténs as personagens e as estrelas disponíveis. O progresso guardado desta partida será substituído.';
   const confirm=document.createElement('button');confirm.type='button';confirm.textContent='Confirmar reinício';
   confirm.addEventListener('click',()=>{
     if(!loadRun(data)) return;
@@ -1007,6 +1033,11 @@ function refreshChoices() {
       button.querySelector('span').textContent=shootingUnlocked?'Estrela cadente':'Estrela cadente · 1000';
       button.title=shootingUnlocked?'Estrela cadente':'Recolhe 1000 estrelas';
     }
+    if(Object.hasOwn(shopPrices,kind)) {
+      button.disabled=!purchases[kind];
+      button.querySelector('span').textContent=shopNames[kind]+(purchases[kind]?'':' · Loja');
+      button.title=purchases[kind]?shopNames[kind]:'Compra na Loja';
+    }
     const preview=button.querySelector('canvas'), original=ctx;
     ctx=preview.getContext('2d');
     ctx.clearRect(0,0,preview.width,preview.height);
@@ -1028,6 +1059,42 @@ for(const button of choices) button.addEventListener('click',()=>{
   if(button.disabled) return;
   animal=button.dataset.animal;
   refreshChoices();closet.close();
+});
+const shopDialog=document.getElementById('shop-dialog');
+const shopButtons=[...document.querySelectorAll('[data-shop]')];
+function refreshShop() {
+  document.getElementById('shop-balance').textContent='Disponíveis: '+balance()+' estrelas · Total recolhido: '+score;
+  for(const button of shopButtons) {
+    const kind=button.dataset.shop, owned=purchases[kind];
+    button.disabled=!runId || (!owned && balance()<shopPrices[kind]);
+    button.querySelector('small').textContent=owned?'Selecionar':balance()<shopPrices[kind]?'Faltam '+(shopPrices[kind]-balance()):'Comprar';
+    const preview=button.querySelector('canvas'), original=ctx;
+    ctx=preview.getContext('2d');ctx.clearRect(0,0,preview.width,preview.height);
+    ctx.save();ctx.translate(58,12);ctx.scale(1.7,1.7);
+    drawAnimal(kind,0,0,1,0);ctx.restore();ctx=original;
+  }
+}
+document.getElementById('shop').addEventListener('click',()=>{
+  resumeAfterShop=state==='playing';
+  if(resumeAfterShop) pause();
+  document.getElementById('shop-status').textContent='';
+  refreshShop();shopDialog.showModal();
+});
+document.getElementById('close-shop').addEventListener('click',()=>shopDialog.close());
+shopDialog.addEventListener('close',()=>{
+  if(resumeAfterShop && state==='paused') begin();
+  resumeAfterShop=false;
+});
+for(const button of shopButtons) button.addEventListener('click',()=>{
+  const kind=button.dataset.shop;
+  if(!runId || !Object.hasOwn(shopPrices,kind)) return;
+  if(purchases[kind]) {
+    animal=kind;refreshChoices();shopDialog.close();return;
+  }
+  if(balance()<shopPrices[kind]) return;
+  spentStars+=shopPrices[kind];purchases[kind]=true;
+  refreshChoices();hud();refreshShop();
+  document.getElementById('shop-status').textContent=shopNames[kind]+' comprado! Carrega em Selecionar para jogar com a personagem.';
 });
 refreshChoices();build();hud();updateRunLabel();
 let last=0,acc=0;

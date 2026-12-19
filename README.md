@@ -21,7 +21,11 @@ Depois do nível 6, uma animação leva a personagem pelo intestino delgado e gr
 
 No nível 8, dentro do cano, tocar num rato ou chegar ao fim desbloqueia o rato. Depois cais no oceano e entras numa lata. No nível 9, o metal é escorregadio e a personagem demora mais a parar.
 
-Ao terminar o nível 9, uma criança apanha a lata na praia e coloca-a no lixo. A personagem cai na praia para o nível 10, onde há caranguejos. Recolhe 1000 estrelas para desbloquear a estrela cadente roxa e azul no Vestuário. Os níveis incluem pequenos caminhos de estrelas adicionais.
+Ao terminar o nível 9, uma criança apanha a lata na praia e coloca-a no lixo. A personagem cai na praia para o nível 10, onde há caranguejos. Recolhe 1000 estrelas para desbloquear a estrela cadente roxa e azul no Vestuário.
+
+## Loja
+
+Compra Óculos por 1000 estrelas, Galinha amarela por 900 ou Quadro por 1400. As compras usam as estrelas disponíveis e ficam na partida quando a guardas. Os níveis têm as estrelas normais e as estrelas especiais de personagens.
 
 As partidas ficam no armazenamento local deste navegador. Limpar os dados do site também pode apagar os jogos guardados.
 
