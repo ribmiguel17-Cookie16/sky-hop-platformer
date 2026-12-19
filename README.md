@@ -1,6 +1,8 @@
-# Sky Hop
+# Pet's Hobby
 
-Jogo de plataformas em HTML, CSS e JavaScript puro. Escolhe no botão Vestuário um cão preto e branco, um gato preto ou um pássaro amarelo. Atravessa a Terra, um estádio com três assentos e o fundo do mar. Evita as bolas de futebol móveis, recolhe estrelas e chega à bandeira.
+Jogo de plataformas em HTML, CSS e JavaScript puro. Escolhe no botão Vestuário um cão preto e branco, um gato preto ou um pássaro amarelo. Atravessa a Terra, um estádio com bancadas cheias de espectadores e o fundo do mar. Evita as bolas de futebol móveis, recolhe estrelas e chega à bandeira.
+
+No nível 3, recolhe a estrela branca e cinzenta para desbloquear o golfinho. O golfinho fica disponível no Vestuário neste navegador.
 
 ## Jogar
 
