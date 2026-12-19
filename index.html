@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18243b">
+  <title>Sky Hop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS</div><h1>Sky Hop</h1><p>Salta entre ilhas e recolhe as estrelas.</p></header>
+    <section class="game" aria-label="Jogo Sky Hop">
+      <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
+      <div class="stage">
+        <canvas id="screen" width="960" height="480" aria-label="Área do jogo"></canvas>
+        <div id="overlay" class="overlay"><div class="card"><h2 id="message">Sky Hop</h2><p id="hint">Chega à bandeira no fim de cada nível.</p><button id="start">Começar</button></div></div>
+      </div>
+      <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="pause">Pausa</button></div>
+    </section>
+    <footer>Teclado · ← → ou A D para mover · Espaço / W / ↑ para saltar · P para pausar</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
