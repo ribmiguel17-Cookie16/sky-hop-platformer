@@ -4,6 +4,8 @@ Jogo de plataformas em HTML, CSS e JavaScript puro. Escolhe no botão Vestuário
 
 No nível 3, recolhe a estrela branca e cinzenta para desbloquear o golfinho. O golfinho fica disponível no Vestuário neste navegador.
 
+O nível 4 passa-se numa casota de hamster. Ao terminá-lo, desbloqueias o hamster e uma pessoa gigante leva-te numa cena de desenho animado para o nível 5, dentro da boca. O hamster fica disponível no Vestuário.
+
 ## Jogar
 
 Abre `index.html` num navegador. Não é necessário instalar dependências.
