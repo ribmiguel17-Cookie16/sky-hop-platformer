@@ -6,6 +6,16 @@ No nível 3, recolhe a estrela branca e cinzenta para desbloquear o golfinho. O 
 
 O nível 4 passa-se numa casota de hamster. Ao terminá-lo, desbloqueias o hamster e uma pessoa gigante leva-te numa cena de desenho animado para o nível 5, dentro da boca. O hamster fica disponível no Vestuário.
 
+No final do nível 5, a animação mostra a passagem pela faringe e pelo esófago até ao estômago. No nível 6, evita as bananas que caem e desbloqueia a personagem banana.
+
+## Partidas
+
+- **Novo jogo** começa no nível 1 com os animais iniciais.
+- **Guardar jogo** guarda o progresso e o nome da partida. Guardar novamente atualiza a mesma partida.
+- **Jogos salvos** mostra as partidas disponíveis para continuar.
+
+As partidas ficam no armazenamento local deste navegador. Limpar os dados do site também pode apagar os jogos guardados.
+
 ## Jogar
 
 Abre `index.html` num navegador. Não é necessário instalar dependências.

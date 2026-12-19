@@ -5,21 +5,19 @@ const ui = Object.fromEntries(['level','score','lives','overlay','message','hint
 const W = 960, H = 480, FLOOR = 410, STEP = 1/120;
 const keys = {left:false,right:false,jump:false};
 let state = 'ready', level = 0, score = 0, lives = 3, world, player, camera = 0, jumpQueued = false, clock = 0;
-const animals = ['dog','cat','bird','dolphin','hamster'];
+const animals = ['dog','cat','bird','dolphin','hamster','banana'];
 let animal = 'dog', swimCooldown = 0, resumeAfterCloset = false;
-let dolphinUnlocked = false, hamsterUnlocked = false, noticeTimer, giantTime = 0;
-try {dolphinUnlocked=localStorage.getItem('pets-hobby-dolphin')==='yes';} catch {}
-try {hamsterUnlocked=localStorage.getItem('pets-hobby-hamster')==='yes';} catch {}
-try {const saved=localStorage.getItem('sky-hop-animal');if(animals.includes(saved)) animal=saved;} catch {}
-if(animal==='dolphin' && !dolphinUnlocked) animal='dog';
-if(animal==='hamster' && !hamsterUnlocked) animal='dog';
-const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante'];
+let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false;
+let noticeTimer, giantTime = 0, digestTime = 0, levelTime = 0, bananaTimer = 0, invulnerable = 0;
+let fallingBananas = [], runName = '', runId = '', menuResume = false;
+const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago'];
 const layouts = [
   {width:3400,gaps:[[690,805],[1480,1600],[2350,2470]], ledges:[[340,325,145],[520,270,120],[910,315,155],[1150,265,150],[1340,330,105],[1710,320,150],[1950,265,150],[2180,320,125],[2580,320,160],[2820,270,150],[3060,325,130]]},
   {width:3900,gaps:[[580,700],[1210,1350],[1980,2120],[2780,2920],[3350,3480]], ledges:[[300,320,130],[460,265,100],[790,325,145],[1010,270,150],[1390,320,155],[1650,265,145],[1840,325,100],[2220,320,160],[2470,260,150],[2650,325,100],[3000,320,150],[3170,270,120],[3560,320,150]]},
   {width:4300,gaps:[[620,755],[1300,1450],[2100,2250],[2820,2970],[3520,3670]], ledges:[[260,325,130],[450,270,140],[820,325,140],[1040,270,140],[1180,340,90],[1510,320,140],[1740,260,150],[1950,325,110],[2300,320,150],[2520,260,140],[2700,325,90],[3030,320,145],[3250,265,140],[3390,335,100],[3730,320,145],[3970,270,140]]},
   {width:3800,gaps:[[740,860],[1510,1650],[2370,2500],[3100,3240]], ledges:[[250,325,145],[490,270,145],[900,320,150],[1150,265,150],[1350,330,110],[1710,320,145],[1940,265,150],[2170,320,140],[2550,320,145],[2790,270,150],[2960,330,105],[3300,320,150],[3530,270,140]]},
-  {width:4000,gaps:[[680,810],[1430,1570],[2200,2340],[3000,3150],[3530,3660]], ledges:[[260,325,145],[460,270,145],[850,320,150],[1080,265,150],[1270,330,115],[1620,320,145],[1860,265,150],[2080,325,105],[2390,320,145],[2630,270,150],[2840,325,110],[3200,320,150],[3420,270,110],[3700,320,150]]}
+  {width:4000,gaps:[[680,810],[1430,1570],[2200,2340],[3000,3150],[3530,3660]], ledges:[[260,325,145],[460,270,145],[850,320,150],[1080,265,150],[1270,330,115],[1620,320,145],[1860,265,150],[2080,325,105],[2390,320,145],[2630,270,150],[2840,325,110],[3200,320,150],[3420,270,110],[3700,320,150]]},
+  {width:3200,gaps:[],ledges:[[290,330,150],[580,275,145],[890,325,150],[1200,270,155],[1510,325,150],[1810,270,150],[2120,325,150],[2420,270,150],[2720,325,150]]}
 ];
 function build() {
   const l = layouts[level];
@@ -46,6 +44,7 @@ function resetPlayer() {
   player={x:65,y:FLOOR-36,w:26,h:36,vx:0,vy:0,ground:false,face:1,coyote:0};
   camera=0; jumpQueued=false;swimCooldown=0;
 }
+function resetLevelExtras(){levelTime=0;bananaTimer=0;invulnerable=0;fallingBananas=[];}
 function hud() {ui.level.textContent='Nível '+(level+1)+' · '+levelNames[level];ui.score.textContent='★ '+score;ui.lives.textContent='Vidas '+lives;}
 function notify(message) {
   const notice=document.getElementById('notice');
@@ -54,20 +53,23 @@ function notify(message) {
 }
 function unlockDolphin() {
   dolphinUnlocked=true;animal='dolphin';
-  try {localStorage.setItem('pets-hobby-dolphin','yes');localStorage.setItem('sky-hop-animal',animal);} catch {}
   refreshChoices();notify('Golfinho desbloqueado! Já podes jogar com ele.');
 }
 function unlockHamster() {
   hamsterUnlocked=true;animal='hamster';
-  try {localStorage.setItem('pets-hobby-hamster','yes');localStorage.setItem('sky-hop-animal',animal);} catch {}
   refreshChoices();
+}
+function unlockBanana() {
+  if(bananaUnlocked) return;
+  bananaUnlocked=true;animal='banana';refreshChoices();
+  notify('Banana desbloqueada! Escolhe-a no Vestuário quando quiseres.');
 }
 function overlay(title,hint,button) {
   ui.message.textContent=title;ui.hint.textContent=hint;ui.start.textContent=button;ui.overlay.hidden=false;
 }
 function begin() {
-  if (state==='over' || state==='won' || state==='ready') {level=0;score=0;lives=3;build();}
-  else if (state==='next') {level++;build();}
+  if (state==='over' || state==='won' || state==='ready') {openGameMenu('new');return;}
+  else if (state==='next') {level++;build();resetLevelExtras();if(level===5) unlockBanana();}
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();
 }
 function pause() {
@@ -81,7 +83,7 @@ function setKey(key,down) {
 }
 const map = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump'};
 window.addEventListener('keydown',e=>{
-  if(document.getElementById('closet').open) return;
+  if(document.getElementById('closet').open || document.getElementById('save-dialog').open) return;
   if (map[e.code]) {if(state==='playing'){e.preventDefault();setKey(map[e.code],true);}}
   if (e.code==='KeyP' && !e.repeat) pause();
 });
@@ -94,6 +96,21 @@ document.querySelectorAll('[data-key]').forEach(btn=>{
 ui.start.addEventListener('click',begin);ui.pause.addEventListener('click',pause);
 function update(dt) {
   const p=player;
+  if(level===5) {
+    levelTime+=dt;bananaTimer-=dt;invulnerable=Math.max(0,invulnerable-dt);
+    if(bananaTimer<=0) {
+      fallingBananas.push({x:Math.max(20,Math.min(world.width-20,p.x+13+(Math.random()-.45)*460)),y:-28,vy:85,angle:Math.random()*2,spin:(Math.random()-.5)*3});
+      bananaTimer=.65;
+    }
+    for(const b of fallingBananas) {
+      b.vy=Math.min(410,b.vy+260*dt);b.y+=b.vy*dt;b.angle+=b.spin*dt;
+      if(invulnerable<=0 && Math.abs(p.x+13-b.x)<22 && p.y<b.y+15 && p.y+p.h>b.y-15) {
+        lives--;hud();invulnerable=1.6;b.y=H+100;
+        if(lives<=0){state='over';clearKeys();overlay('Fim do jogo','Podes começar uma nova partida.','Novo jogo');return;}
+      }
+    }
+    fallingBananas=fallingBananas.filter(b=>b.y<H+70 && b.x>camera-100 && b.x<camera+W+300);
+  }
   const dir=Number(keys.right)-Number(keys.left);
   if(dir) p.face=dir;
   const target=dir*285, accel=(dir?1800:2200)*dt;
@@ -128,7 +145,7 @@ function update(dt) {
   if(special && !special.taken && Math.abs(p.x+p.w/2-special.x)<32 && Math.abs(p.y+p.h/2-special.y)<34) {
     special.taken=true;unlockDolphin();
   }
-  for(const ball of world.balls) {
+  for(const ball of level===5?[]:world.balls) {
     ball.x=ball.home+Math.sin(clock*1.7+ball.phase)*ball.range;
     if(Math.abs(p.x+p.w/2-ball.x)<23 && p.y<ball.y+14 && p.y+p.h>ball.y-14) {
       lives--;hud();clearKeys();
@@ -144,6 +161,7 @@ function update(dt) {
   } else if(p.x+p.w>=world.flag) {
     clearKeys();
     if(level===3){unlockHamster();state='giant';giantTime=0;ui.overlay.hidden=true;}
+    else if(level===4){state='digest';digestTime=0;ui.overlay.hidden=true;}
     else if(level===layouts.length-1){state='won';overlay('Conseguiste!','Estrelas recolhidas: '+score,'Jogar outra vez');}
     else {state='next';overlay('Nível concluído!','Estrelas recolhidas: '+score,'Próximo nível');}
   }
@@ -195,6 +213,31 @@ function hamsterRoom() {
     rect(hx+8,297,129,4,'#dba970');
   }
 }
+function stomachRoom() {
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#823d57');g.addColorStop(.55,'#a24d65');g.addColorStop(1,'#612d48');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=-1;i<10;i++){
+    const x=i*150-(camera*.22%150);
+    curve([x-55,0,x+85,100,x-70,185,x+30,285],'#71364f',22);
+    curve([x-45,0,x+95,100,x-60,185,x+40,285],'#be6c7d',5);
+    oval(x+45,324,74,28,'#893c55',-.2);
+  }
+  for(let i=0;i<24;i++){
+    const x=((i*113-camera*.2)%W+W)%W, y=((i*67-clock*12)%H+H)%H;
+    ctx.strokeStyle='#e99ca477';ctx.lineWidth=1.5;ctx.beginPath();
+    ctx.arc(x,y,3+i%5,0,Math.PI*2);ctx.stroke();
+  }
+  oval(480,435,650,40,'#b55d6e');
+}
+function bananaArt() {
+  ctx.fillStyle='#ffdc43';ctx.beginPath();ctx.moveTo(-12,4);
+  ctx.bezierCurveTo(-18,20,-7,31,9,27);
+  ctx.bezierCurveTo(16,25,20,20,20,15);
+  ctx.bezierCurveTo(6,23,-4,17,-8,3);ctx.closePath();ctx.fill();
+  curve([-9,7,-9,16,-3,22,10,23],'#f4b52b',2);
+  polygon([[-13,5],[-14,-1],[-9,-3],[-7,4]],'#8f7435');
+}
 function mouthRoom() {
   const g=ctx.createLinearGradient(0,0,0,H);
   g.addColorStop(0,'#81384b');g.addColorStop(.55,'#5b263e');g.addColorStop(1,'#a74b60');
@@ -222,6 +265,7 @@ function mouthRoom() {
 function backdrop() {
   if(level===3){hamsterRoom();return;}
   if(level===4){mouthRoom();return;}
+  if(level===5){stomachRoom();return;}
   const palettes=[['#68bde7','#dcf4d0'],['#587bc2','#ffcf9c'],['#147aaf','#063c71']];
   const [top,bottom]=palettes[level];
   const sky=ctx.createLinearGradient(0,0,0,H);
@@ -374,6 +418,13 @@ function drawAnimal(kind,x,y,face,t) {
     oval(-3,16,6,6,'#f7ddb7');oval(9,8,2,2.5,'#292633');
     oval(9.7,7.3,.7,.7,'white');oval(14,13,2.5,2,'#a96465');
     oval(11,19,2,2,'#fff5dc');
+  } else if(kind==='banana') {
+    curve([-4,25,-5,30,-6,32,-8,35],'#b78b2b',3);
+    curve([5,25,7,30,7,32,8,35],'#b78b2b',3);
+    oval(-9,36,5,2.5,'#c49328');oval(10,36,5,2.5,'#c49328');
+    bananaArt();
+    oval(0,16,2,3,'#49362d');oval(8,18,2,3,'#49362d');
+    curve([1,22,3,25,6,25,8,23],'#80552d',1.5);
   }
   ctx.restore();
 }
@@ -406,8 +457,33 @@ function giantScene() {
   ctx.fillText('Hamster desbloqueado!',24,38);
   if(t>.80){ctx.fillStyle='rgba(75,35,52,'+Math.min(1,(t-.8)*5)+')';ctx.fillRect(0,0,W,H);}
 }
+function digestScene() {
+  const t=Math.min(1,digestTime/4.5);
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#f8d7c3');bg.addColorStop(1,'#d58c9b');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const path=[170,95,320,75,370,135,430,200];
+  const tube=[430,200,470,245,485,300,550,337];
+  curve(path,'#a85669',62);curve(path,'#e59aa3',48);
+  curve(tube,'#a85669',62);curve(tube,'#e59aa3',48);
+  oval(630,351,92,70,'#a85669',-.28);oval(630,347,80,60,'#e59aa3',-.28);
+  curve([553,338,575,300,640,300,676,326],'#f4b5b4',5);
+  function point(a,u) {
+    const v=1-u;
+    return [v*v*v*a[0]+3*v*v*u*a[2]+3*v*u*u*a[4]+u*u*u*a[6],
+      v*v*v*a[1]+3*v*v*u*a[3]+3*v*u*u*a[5]+u*u*u*a[7]];
+  }
+  const pos=t<.3?point(path,t/.3):t<.75?point(tube,(t-.3)/.45):[550+(t-.75)*320,337+(t-.75)*40];
+  ctx.save();ctx.translate(pos[0],pos[1]);ctx.scale(.8,.8);
+  drawAnimal(animal,0,-18,1,clock);ctx.restore();
+  ctx.fillStyle='#65344a';ctx.font='bold 20px system-ui';ctx.textAlign='left';
+  ctx.fillText('A caminho do estômago',24,35);
+  ctx.font='bold 16px system-ui';ctx.fillText('Faringe',255,150);
+  ctx.fillText('Esófago',405,285);ctx.fillText('Estômago',655,435);
+}
 function draw() {
   if(state==='giant'){giantScene();return;}
+  if(state==='digest'){digestScene();return;}
   backdrop();
   ctx.save();ctx.translate(-Math.round(camera),0);
   for(const s of world.solids) {
@@ -445,7 +521,11 @@ function draw() {
   }
   rect(world.flag,FLOOR-105,5,105,'#35445c');
   ctx.fillStyle='#ffbc4c';ctx.beginPath();ctx.moveTo(world.flag+5,FLOOR-104);ctx.lineTo(world.flag+57,FLOOR-88);ctx.lineTo(world.flag+5,FLOOR-72);ctx.fill();
-  for(const ball of world.balls) if(ball.x>camera-20 && ball.x<camera+W+20) football(ball);
+  if(level!==5) for(const ball of world.balls) if(ball.x>camera-20 && ball.x<camera+W+20) football(ball);
+  if(level===5) for(const b of fallingBananas) {
+    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle);ctx.scale(.9,.9);
+    ctx.translate(0,-14);bananaArt();ctx.restore();
+  }
   const p=player, bob=p.ground && Math.abs(p.vx)>30 ? Math.sin(clock*20)*1.5 : 0;
   if(level===2 && state==='playing' && (keys.jump || p.vy<0)) {
     for(let i=0;i<4;i++){
@@ -455,9 +535,125 @@ function draw() {
     }
   }
   if(p.ground) oval(p.x+p.w/2,p.y+p.h+1,13,3,'#18243b44');
-  drawAnimal(animal,p.x+p.w/2,p.y+bob,p.face,clock);
+  if(invulnerable<=0 || Math.floor(invulnerable*12)%2===0)
+    drawAnimal(animal,p.x+p.w/2,p.y+bob,p.face,clock);
   ctx.restore();
 }
+const saveDialog=document.getElementById('save-dialog');
+const nameForm=document.getElementById('name-form');
+const saveList=document.getElementById('save-list');
+const nameInput=document.getElementById('save-name');
+const saveStatus=document.getElementById('save-status');
+let menuView='new';
+const saveKey='pets-hobby-saves-v1';
+function readSaves() {
+  const raw=localStorage.getItem(saveKey);
+  if(!raw) return [];
+  const data=JSON.parse(raw);
+  if(!Array.isArray(data)) throw new Error('Dados inválidos');
+  return data;
+}
+function newId(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);}
+function updateRunLabel() {
+  document.getElementById('current-game').textContent=runId?'A jogar · '+runName:'Sem partida';
+  document.getElementById('save-game').disabled=!runId;
+}
+function openGameMenu(view) {
+  menuResume=state==='playing';
+  if(menuResume) pause();
+  if(!saveDialog.open) saveDialog.showModal();
+  showMenu(view);
+}
+function showMenu(view) {
+  menuView=view;saveStatus.textContent='';
+  nameForm.hidden=view==='list';saveList.hidden=view!=='list';
+  document.getElementById('save-title').textContent=view==='new'?'Novo jogo':view==='save'?'Guardar jogo':'Jogos salvos';
+  if(view==='list'){renderSaves();return;}
+  if(view==='save' && !runId){showMenu('list');saveStatus.textContent='Começa um jogo antes de guardar.';return;}
+  nameInput.value=view==='save'?runName:'A minha aventura';
+  document.getElementById('name-help').textContent=view==='new'
+    ?'Começa no nível 1. Os animais futuros ficam bloqueados. Os jogos guardados mantêm-se.'
+    :'Escolhe um nome para esta partida. Guardar novamente atualiza esta partida.';
+  document.getElementById('confirm-name').textContent=view==='new'?'Começar jogo':'Guardar';
+  nameInput.focus();nameInput.select();
+}
+function startNewRun(name) {
+  runId=newId();runName=name;level=0;score=0;lives=3;
+  dolphinUnlocked=hamsterUnlocked=bananaUnlocked=false;animal='dog';
+  resetLevelExtras();build();clearKeys();refreshChoices();
+  state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();updateRunLabel();
+}
+function snapshot() {
+  return {
+    version:1,id:runId,name:runName,updated:Date.now(),level,score,lives,animal,
+    unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked},
+    state:state==='paused'?'playing':state,player:{...player},camera,clock,
+    stars:world.stars.map(s=>s.taken),balls:world.balls.map(b=>b.x),
+    special:world.special?{...world.special}:null,
+    fallingBananas:fallingBananas.map(b=>({...b})),levelTime,bananaTimer,invulnerable,swimCooldown,giantTime,digestTime,
+    overlay:{title:ui.message.textContent,hint:ui.hint.textContent,button:ui.start.textContent}
+  };
+}
+function saveRun(name) {
+  try {
+    const saves=readSaves();
+    runName=name;
+    const data=snapshot(), index=saves.findIndex(s=>s.id===runId);
+    if(index<0) saves.push(data); else saves[index]=data;
+    localStorage.setItem(saveKey,JSON.stringify(saves));
+    updateRunLabel();showMenu('list');saveStatus.textContent='Jogo guardado neste navegador.';
+  } catch {saveStatus.textContent='Não foi possível guardar. Verifica o armazenamento do navegador.';}
+}
+function loadRun(data) {
+  if(!data || data.version!==1 || !Number.isInteger(data.level) || !layouts[data.level] ||
+    !data.player || !Array.isArray(data.stars) || !['playing','next','giant','digest','over','won'].includes(data.state)) {
+    saveStatus.textContent='Este jogo guardado não pode ser aberto.';return;
+  }
+  runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
+  dolphinUnlocked=!!data.unlocks?.dolphin;hamsterUnlocked=!!data.unlocks?.hamster;bananaUnlocked=!!data.unlocks?.banana;
+  animal=animals.includes(data.animal)?data.animal:'dog';
+  if((animal==='dolphin'&&!dolphinUnlocked)||(animal==='hamster'&&!hamsterUnlocked)||(animal==='banana'&&!bananaUnlocked)) animal='dog';
+  build();player={...data.player};camera=data.camera;clock=data.clock;
+  world.stars.forEach((s,i)=>s.taken=!!data.stars[i]);
+  world.balls.forEach((b,i)=>{if(Number.isFinite(data.balls?.[i])) b.x=data.balls[i];});
+  if(world.special && data.special) world.special={...data.special};
+  fallingBananas=Array.isArray(data.fallingBananas)?data.fallingBananas.map(b=>({...b})):[];
+  levelTime=data.levelTime||0;bananaTimer=data.bananaTimer||0;invulnerable=data.invulnerable||0;
+  swimCooldown=data.swimCooldown||0;giantTime=data.giantTime||0;digestTime=data.digestTime||0;
+  state=data.state;clearKeys();refreshChoices();hud();updateRunLabel();
+  if(state==='next'||state==='over'||state==='won') {
+    const o=data.overlay||{};overlay(o.title||'Partida',o.hint||'',o.button||'Continuar');
+  } else ui.overlay.hidden=true;
+  ui.pause.textContent='Pausa';menuResume=false;saveDialog.close();
+}
+function renderSaves() {
+  saveList.replaceChildren();
+  let saves;
+  try{saves=readSaves();}catch{saveStatus.textContent='Não foi possível ler os jogos guardados.';return;}
+  if(!saves.length){const p=document.createElement('p');p.textContent='Ainda não tens jogos guardados.';saveList.append(p);return;}
+  for(const data of saves.slice().sort((a,b)=>b.updated-a.updated)) {
+    const row=document.createElement('div');row.className='save-row';
+    const info=document.createElement('div'), title=document.createElement('strong'), detail=document.createElement('small');
+    title.textContent=data.name;detail.textContent='Nível '+(data.level+1)+' · '+new Date(data.updated).toLocaleString('pt-PT');
+    info.append(title,detail);
+    const button=document.createElement('button');button.textContent='Continuar';button.type='button';
+    button.addEventListener('click',()=>loadRun(data));row.append(info,button);saveList.append(row);
+  }
+}
+document.getElementById('new-game').addEventListener('click',()=>openGameMenu('new'));
+document.getElementById('save-game').addEventListener('click',()=>openGameMenu('save'));
+document.getElementById('saved-games').addEventListener('click',()=>openGameMenu('list'));
+document.getElementById('close-save').addEventListener('click',()=>saveDialog.close());
+document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>showMenu(b.dataset.menu)));
+nameForm.addEventListener('submit',e=>{
+  e.preventDefault();const name=nameInput.value.trim();if(!name){nameInput.focus();return;}
+  if(menuView==='new'){menuResume=false;startNewRun(name);saveDialog.close();}
+  else if(menuView==='save') saveRun(name);
+});
+saveDialog.addEventListener('close',()=>{
+  if(menuResume && state==='paused') begin();
+  menuResume=false;
+});
 const closet=document.getElementById('closet');
 const choices=[...document.querySelectorAll('[data-animal]')];
 function refreshChoices() {
@@ -494,19 +690,24 @@ closet.addEventListener('close',()=>{
 for(const button of choices) button.addEventListener('click',()=>{
   if(button.disabled) return;
   animal=button.dataset.animal;
-  try {localStorage.setItem('sky-hop-animal',animal);} catch {}
   refreshChoices();closet.close();
 });
-refreshChoices();build();hud();
+refreshChoices();build();hud();updateRunLabel();
 let last=0,acc=0;
 function frame(t) {
   if(!last) last=t;
   const elapsed=Math.min(.05,(t-last)/1000);last=t;clock+=elapsed;
-  if(state==='giant') {
+  if(state==='giant' && !document.getElementById('save-dialog').open) {
     giantTime+=elapsed;
     if(giantTime>=3.2) {
       state='next';
       overlay('Hamster desbloqueado!','O gigante levou-te ao nível 5.','Entrar no nível 5');
+    }
+  }
+  if(state==='digest' && !document.getElementById('save-dialog').open) {
+    digestTime+=elapsed;
+    if(digestTime>=4.5) {
+      state='next';overlay('Nível 6 · Estômago','Evita as bananas que caem.','Entrar no nível 6');
     }
   }
   if(state==='playing'){acc+=elapsed;while(acc>=STEP && state==='playing'){update(STEP);acc-=STEP;}}
