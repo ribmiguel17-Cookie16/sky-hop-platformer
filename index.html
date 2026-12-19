@@ -4,22 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
-  <title>Sky Hop · Bolota</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <title>Sky Hop · Animais</title>
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 3</div><h1>Sky Hop</h1><p>Bolota, o cão, atravessa a Terra, o estádio e o fundo do mar. Evita as bolas e recolhe estrelas.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 4</div><h1>Sky Hop</h1><p>Escolhe o teu animal e explora a Terra, o estádio e o fundo do mar.</p></header>
     <section class="game" aria-label="Jogo Sky Hop">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
       <div class="stage">
         <canvas id="screen" width="960" height="480" aria-label="Área do jogo"></canvas>
         <div id="overlay" class="overlay"><div class="card"><h2 id="message">Bolota · Sky Hop</h2><p id="hint">Evita as bolas e chega à bandeira.</p><button id="start">Começar</button></div></div>
       </div>
-      <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="pause">Pausa</button></div>
+      <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="pause">Pausa</button><button id="wardrobe">Vestuário</button></div>
     </section>
-    <footer>Teclado · ← → ou A D para mover · Espaço / W / ↑ para saltar · P para pausar</footer>
+    <footer>Teclado · ← → ou A D para mover · Espaço / W / ↑ para saltar · P para pausar. No fundo do mar, mantém o salto para nadar.</footer>
   </main>
-  <script src="game.js?v=3"></script>
+  <dialog id="closet" aria-labelledby="closet-title">
+    <div class="closet-head"><div><div class="eyebrow">PERSONAGENS</div><h2 id="closet-title">Vestuário</h2></div><button id="close-closet" aria-label="Fechar vestuário">✕</button></div>
+    <p>Escolhe quem vai jogar.</p>
+    <div class="choices">
+      <button class="choice" data-animal="dog" aria-pressed="true"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Cão preto e branco</span></button>
+      <button class="choice" data-animal="cat" aria-pressed="false"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Gato preto</span></button>
+      <button class="choice" data-animal="bird" aria-pressed="false"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Pássaro amarelo</span></button>
+    </div>
+  </dialog>
+  <script src="game.js?v=4"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Sky Hop
 
-Jogo de plataformas em HTML, CSS e JavaScript puro. Bolota, um cão desenhado, atravessa a Terra, um estádio com três lugares em destaque e o fundo do mar. Evita as bolas de futebol móveis, recolhe estrelas e chega à bandeira.
+Jogo de plataformas em HTML, CSS e JavaScript puro. Escolhe no botão Vestuário um cão preto e branco, um gato preto ou um pássaro amarelo. Atravessa a Terra, um estádio com três assentos e o fundo do mar. Evita as bolas de futebol móveis, recolhe estrelas e chega à bandeira.
 
 ## Jogar
 
@@ -12,7 +12,7 @@ Abre `index.html` num navegador. Não é necessário instalar dependências.
 | Saltar | Espaço, W ou ↑ |
 | Pausar | P |
 
-Em ecrãs táteis, usa os botões por baixo do jogo. Mantém o botão de salto premido para saltar mais alto.
+Em ecrãs táteis, usa os botões por baixo do jogo. Mantém o salto premido para saltar mais alto na terra e nadar no terceiro nível. A escolha do animal fica guardada neste navegador.
 
 ## Ficheiros
 
