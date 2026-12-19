@@ -5,9 +5,9 @@ const ui = Object.fromEntries(['level','score','lives','overlay','message','hint
 const W = 960, H = 480, FLOOR = 410, STEP = 1/120;
 const keys = {left:false,right:false,jump:false};
 let state = 'ready', level = 0, score = 0, lives = 3, world, player, camera = 0, jumpQueued = false, clock = 0;
-const animals = ['dog','cat','bird','dolphin','hamster','banana'];
+const animals = ['dog','cat','bird','dolphin','hamster','banana','star'];
 let animal = 'dog', swimCooldown = 0, resumeAfterCloset = false;
-let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false;
+let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false, starUnlocked = false;
 let noticeTimer, giantTime = 0, digestTime = 0, levelTime = 0, bananaTimer = 0, invulnerable = 0;
 let fallingBananas = [], runName = '', runId = '', menuResume = false;
 const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago'];
@@ -63,6 +63,11 @@ function unlockBanana() {
   if(bananaUnlocked) return;
   bananaUnlocked=true;animal='banana';refreshChoices();
   notify('Banana desbloqueada! Escolhe-a no Vestuário quando quiseres.');
+}
+function checkStarUnlock() {
+  if(score<100 || starUnlocked) return;
+  starUnlocked=true;refreshChoices();
+  notify('100 estrelas! A personagem estrela está no Vestuário.');
 }
 function overlay(title,hint,button) {
   ui.message.textContent=title;ui.hint.textContent=hint;ui.start.textContent=button;ui.overlay.hidden=false;
@@ -140,7 +145,9 @@ function update(dt) {
     if(p.vy>0){p.y=s.y-p.h;p.ground=true;} else if(p.vy<0) p.y=s.y+s.h;
     p.vy=0;
   }
-  for(const star of world.stars) if(!star.taken && Math.abs(p.x+p.w/2-star.x)<23 && Math.abs(p.y+p.h/2-star.y)<29) {star.taken=true;score++;hud();}
+  for(const star of world.stars) if(!star.taken && Math.abs(p.x+p.w/2-star.x)<23 && Math.abs(p.y+p.h/2-star.y)<29) {
+    star.taken=true;score++;hud();checkStarUnlock();
+  }
   const special=world.special;
   if(special && !special.taken && Math.abs(p.x+p.w/2-special.x)<32 && Math.abs(p.y+p.h/2-special.y)<34) {
     special.taken=true;unlockDolphin();
@@ -425,6 +432,12 @@ function drawAnimal(kind,x,y,face,t) {
     bananaArt();
     oval(0,16,2,3,'#49362d');oval(8,18,2,3,'#49362d');
     curve([1,22,3,25,6,25,8,23],'#80552d',1.5);
+  } else if(kind==='star') {
+    starShape(0,16,19,'#b77a21');starShape(0,14,18,'#ffdb50');
+    oval(-5,12,2,3,'#49362d');oval(5,12,2,3,'#49362d');
+    curve([-4,19,-1,22,2,22,5,19],'#80552d',1.8);
+    curve([-5,28,-6,32,-7,34,-9,35],'#d49529',3);
+    curve([5,28,6,32,7,34,9,35],'#d49529',3);
   }
   ctx.restore();
 }
@@ -579,14 +592,14 @@ function showMenu(view) {
 }
 function startNewRun(name) {
   runId=newId();runName=name;level=0;score=0;lives=3;
-  dolphinUnlocked=hamsterUnlocked=bananaUnlocked=false;animal='dog';
+  dolphinUnlocked=hamsterUnlocked=bananaUnlocked=starUnlocked=false;animal='dog';
   resetLevelExtras();build();clearKeys();refreshChoices();
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();updateRunLabel();
 }
 function snapshot() {
   return {
     version:1,id:runId,name:runName,updated:Date.now(),level,score,lives,animal,
-    unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked},
+    unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked,star:starUnlocked},
     state:state==='paused'?'playing':state,player:{...player},camera,clock,
     stars:world.stars.map(s=>s.taken),balls:world.balls.map(b=>b.x),
     special:world.special?{...world.special}:null,
@@ -611,8 +624,9 @@ function loadRun(data) {
   }
   runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
   dolphinUnlocked=!!data.unlocks?.dolphin;hamsterUnlocked=!!data.unlocks?.hamster;bananaUnlocked=!!data.unlocks?.banana;
+  starUnlocked=!!data.unlocks?.star || score>=100;
   animal=animals.includes(data.animal)?data.animal:'dog';
-  if((animal==='dolphin'&&!dolphinUnlocked)||(animal==='hamster'&&!hamsterUnlocked)||(animal==='banana'&&!bananaUnlocked)) animal='dog';
+  if((animal==='dolphin'&&!dolphinUnlocked)||(animal==='hamster'&&!hamsterUnlocked)||(animal==='banana'&&!bananaUnlocked)||(animal==='star'&&!starUnlocked)) animal='dog';
   build();player={...data.player};camera=data.camera;clock=data.clock;
   world.stars.forEach((s,i)=>s.taken=!!data.stars[i]);
   world.balls.forEach((b,i)=>{if(Number.isFinite(data.balls?.[i])) b.x=data.balls[i];});
@@ -624,7 +638,28 @@ function loadRun(data) {
   if(state==='next'||state==='over'||state==='won') {
     const o=data.overlay||{};overlay(o.title||'Partida',o.hint||'',o.button||'Continuar');
   } else ui.overlay.hidden=true;
-  ui.pause.textContent='Pausa';menuResume=false;saveDialog.close();
+  ui.pause.textContent='Pausa';menuResume=false;saveDialog.close();return true;
+}
+function confirmRestart(data) {
+  nameForm.hidden=true;saveList.hidden=false;saveList.replaceChildren();saveStatus.textContent='';
+  document.getElementById('save-title').textContent='Reiniciar jogo';
+  const text=document.createElement('p');
+  text.textContent='Reiniciar "'+data.name+'" no nível 1? Manténs os animais e as '+data.score+' estrelas. O progresso guardado desta partida será substituído.';
+  const confirm=document.createElement('button');confirm.type='button';confirm.textContent='Confirmar reinício';
+  confirm.addEventListener('click',()=>{
+    if(!loadRun(data)) return;
+    level=0;lives=3;clock=0;resetLevelExtras();build();clearKeys();
+    state='playing';ui.overlay.hidden=true;hud();refreshChoices();
+    try {
+      const saves=readSaves(), index=saves.findIndex(s=>s.id===runId);
+      if(index<0) throw new Error('Partida inexistente');
+      saves[index]=snapshot();localStorage.setItem(saveKey,JSON.stringify(saves));
+      notify('Jogo reiniciado. Os animais e as estrelas foram mantidos.');
+    } catch {notify('Jogo reiniciado. Guarda novamente para atualizar a partida.');}
+  });
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancelar';
+  cancel.addEventListener('click',()=>showMenu('list'));
+  saveList.append(text,confirm,cancel);
 }
 function renderSaves() {
   saveList.replaceChildren();
@@ -636,8 +671,12 @@ function renderSaves() {
     const info=document.createElement('div'), title=document.createElement('strong'), detail=document.createElement('small');
     title.textContent=data.name;detail.textContent='Nível '+(data.level+1)+' · '+new Date(data.updated).toLocaleString('pt-PT');
     info.append(title,detail);
+    const actions=document.createElement('div');actions.className='save-actions';
     const button=document.createElement('button');button.textContent='Continuar';button.type='button';
-    button.addEventListener('click',()=>loadRun(data));row.append(info,button);saveList.append(row);
+    button.addEventListener('click',()=>loadRun(data));
+    const restart=document.createElement('button');restart.textContent='Reiniciar';restart.type='button';
+    restart.addEventListener('click',()=>confirmRestart(data));
+    actions.append(button,restart);row.append(info,actions);saveList.append(row);
   }
 }
 document.getElementById('new-game').addEventListener('click',()=>openGameMenu('new'));
@@ -669,6 +708,11 @@ function refreshChoices() {
       button.disabled=!hamsterUnlocked;
       button.querySelector('span').textContent=hamsterUnlocked?'Hamster':'Hamster · bloqueado';
       button.title=hamsterUnlocked?'Hamster':'Termina o nível 4';
+    }
+    if(kind==='star') {
+      button.disabled=!starUnlocked;
+      button.querySelector('span').textContent=starUnlocked?'Estrela':'Estrela · 100 estrelas';
+      button.title=starUnlocked?'Estrela':'Recolhe 100 estrelas';
     }
     const preview=button.querySelector('canvas'), original=ctx;
     ctx=preview.getContext('2d');

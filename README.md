@@ -13,6 +13,9 @@ No final do nível 5, a animação mostra a passagem pela faringe e pelo esófag
 - **Novo jogo** começa no nível 1 com os animais iniciais.
 - **Guardar jogo** guarda o progresso e o nome da partida. Guardar novamente atualiza a mesma partida.
 - **Jogos salvos** mostra as partidas disponíveis para continuar.
+- **Reiniciar** volta ao nível 1 na mesma partida guardada, mantendo os animais desbloqueados e a contagem de estrelas. A confirmação substitui o progresso guardado dessa partida.
+
+Ao recolher 100 estrelas, desbloqueias a personagem estrela com cara no Vestuário. Um jogo novo começa com os desbloqueios e a contagem a zero.
 
 As partidas ficam no armazenamento local deste navegador. Limpar os dados do site também pode apagar os jogos guardados.
 
