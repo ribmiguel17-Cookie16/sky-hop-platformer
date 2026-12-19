@@ -6,7 +6,7 @@ No nível 3, recolhe a estrela branca e cinzenta para desbloquear o golfinho. O 
 
 O nível 4 passa-se numa casota de hamster. Ao terminá-lo, desbloqueias o hamster e uma pessoa gigante leva-te numa cena de desenho animado para o nível 5, dentro da boca. O hamster fica disponível no Vestuário.
 
-No final do nível 5, a animação mostra a passagem pela faringe e pelo esófago até ao estômago. No nível 6, evita as bananas que caem e desbloqueia a personagem banana.
+No final do nível 5, a animação mostra a passagem pela faringe e pelo esófago até ao estômago. No nível 6, evita as bananas que caem. Ao terminar, desbloqueias a personagem banana.
 
 ## Partidas
 
@@ -18,6 +18,8 @@ No final do nível 5, a animação mostra a passagem pela faringe e pelo esófag
 Ao recolher 100 estrelas, desbloqueias a personagem estrela com cara no Vestuário. Um jogo novo começa com os desbloqueios e a contagem a zero.
 
 Depois do nível 6, uma animação leva a personagem pelo intestino delgado e grosso até à sanita. No nível 7, recolhe a estrela castanha para desbloquear a personagem cócó.
+
+No nível 8, dentro do cano, tocar num rato ou chegar ao fim desbloqueia o rato. Depois cais no oceano e entras numa lata. No nível 9, o metal é escorregadio e a personagem demora mais a parar.
 
 As partidas ficam no armazenamento local deste navegador. Limpar os dados do site também pode apagar os jogos guardados.
 
