@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 11</div><h1>Pet's Hobby</h1><p>Explora nove níveis, da Terra até à lata no oceano.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 12</div><h1>Pet's Hobby</h1><p>Explora dez níveis e desbloqueia a estrela cadente com 1000 estrelas.</p></header>
     <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><span id="current-game">Sem partida</span></nav>
     <section class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
@@ -35,6 +35,7 @@
       <button class="choice" data-animal="star" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Estrela · 100 estrelas</span></button>
       <button class="choice" data-animal="poop" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Cócó · estrela castanha</span></button>
       <button class="choice" data-animal="rat" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Rato · nível 8</span></button>
+      <button class="choice" data-animal="shooting" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Estrela cadente · 1000</span></button>
     </div>
   </dialog>
   <dialog id="save-dialog" aria-labelledby="save-title">
@@ -49,6 +50,6 @@
     <div id="save-list" hidden></div>
     <p id="save-status" role="status" aria-live="polite"></p>
   </dialog>
-  <script src="game.js?v=11"></script>
+  <script src="game.js?v=12"></script>
 </body>
 </html>
