@@ -5,10 +5,10 @@ const ui = Object.fromEntries(['level','score','lives','overlay','message','hint
 const W = 960, H = 480, FLOOR = 410, STEP = 1/120;
 const keys = {left:false,right:false,jump:false};
 let state = 'ready', level = 0, score = 0, lives = 3, world, player, camera = 0, jumpQueued = false, clock = 0;
-const animals = ['dog','cat','bird','dolphin','hamster','banana','star','poop','rat','shooting','glasses','chicken','square'];
-const shopPrices={glasses:1000,chicken:900,square:1400};
-const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro'};
-let purchases={glasses:false,chicken:false,square:false}, spentStars=0, resumeAfterShop=false;
+const animals = ['dog','cat','bird','dolphin','hamster','banana','star','poop','rat','shooting','glasses','chicken','square','kiwi'];
+const shopPrices={glasses:1000,chicken:900,square:1400,kiwi:1000};
+const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro',kiwi:'Kiwi'};
+let purchases={glasses:false,chicken:false,square:false,kiwi:false}, spentStars=0, resumeAfterShop=false;
 let animal = 'dog', swimCooldown = 0, resumeAfterCloset = false;
 let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false, starUnlocked = false, poopUnlocked = false, ratUnlocked = false, shootingUnlocked = false;
 let noticeTimer, giantTime = 0, digestTime = 0, intestineTime = 0, oceanTime = 0, beachTime = 0, levelTime = 0, bananaTimer = 0, invulnerable = 0;
@@ -647,6 +647,20 @@ function drawAnimal(kind,x,y,face,t) {
     polygon([[13,12],[20,15],[13,17]],'#e28c28');
     oval(12,19,3,4,'#e86143');oval(8,9,2,2.7,'#33313a');
     oval(-4,23,8,4,'#e6ad28');
+  } else if(kind==='kiwi') {
+    curve([-7,26,-7,30,-9,34,-11,35],'#805539',3);
+    curve([7,26,7,30,9,34,11,35],'#805539',3);
+    oval(0,15,16,15,'#895638');
+    oval(0,14,14.5,13.5,'#b27b48');
+    oval(0,14,12.5,11.5,'#75ae39');
+    oval(0,14,10.5,9.5,'#a4d54d');
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      oval(Math.cos(a)*8,14+Math.sin(a)*7,1,1.4,'#405329');
+    }
+    oval(0,14,5.5,5,'#e1ed9a');
+    oval(-2.5,13,1.2,1.8,'#39472b');oval(2.5,13,1.2,1.8,'#39472b');
+    curve([-2,17,-1,19,1,19,2,17],'#536035',1.2);
   } else if(kind==='square') {
     curve([-7,27,-7,31,-8,34,-11,35],'#694a35',3);
     curve([7,27,7,31,8,34,11,35],'#694a35',3);
@@ -880,7 +894,7 @@ function showMenu(view) {
 function startNewRun(name) {
   runId=newId();runName=name;level=0;score=0;lives=3;
   dolphinUnlocked=hamsterUnlocked=bananaUnlocked=starUnlocked=poopUnlocked=ratUnlocked=shootingUnlocked=false;animal='dog';
-  purchases={glasses:false,chicken:false,square:false};spentStars=0;
+  purchases={glasses:false,chicken:false,square:false,kiwi:false};spentStars=0;
   resetLevelExtras();build();clearKeys();refreshChoices();
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();updateRunLabel();
 }
@@ -911,7 +925,7 @@ function loadRun(data) {
     saveStatus.textContent='Este jogo guardado não pode ser aberto.';return;
   }
   runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
-  purchases={glasses:!!data.purchases?.glasses,chicken:!!data.purchases?.chicken,square:!!data.purchases?.square};
+  purchases={glasses:!!data.purchases?.glasses,chicken:!!data.purchases?.chicken,square:!!data.purchases?.square,kiwi:!!data.purchases?.kiwi};
   spentStars=Number.isFinite(data.spentStars)?Math.max(0,Math.min(score,data.spentStars)):0;
   dolphinUnlocked=!!data.unlocks?.dolphin;hamsterUnlocked=!!data.unlocks?.hamster;
   bananaUnlocked=!!data.unlocks?.banana || level>5 ||

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 15</div><h1>Pet's Hobby</h1><p>Explora dez níveis e troca estrelas por personagens na Loja.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 16</div><h1>Pet's Hobby</h1><p>Explora dez níveis e troca estrelas por personagens na Loja.</p></header>
     <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><span id="current-game">Sem partida</span></nav>
     <section class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
@@ -39,6 +39,7 @@
       <button class="choice" data-animal="glasses" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Óculos · Loja</span></button>
       <button class="choice" data-animal="chicken" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Galinha amarela · Loja</span></button>
       <button class="choice" data-animal="square" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Quadro · Loja</span></button>
+      <button class="choice" data-animal="kiwi" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Kiwi · Loja</span></button>
     </div>
   </dialog>
   <dialog id="shop-dialog" aria-labelledby="shop-title">
@@ -49,6 +50,7 @@
       <button class="choice shop-item" data-shop="glasses"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Óculos</span><strong>1000 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="chicken"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Galinha amarela</span><strong>900 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="square"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Quadro</span><strong>1400 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="kiwi"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Kiwi</span><strong>1000 estrelas</strong><small>Comprar</small></button>
     </div>
     <p id="shop-status" role="status" aria-live="polite"></p>
   </dialog>
@@ -64,6 +66,6 @@
     <div id="save-list" hidden></div>
     <p id="save-status" role="status" aria-live="polite"></p>
   </dialog>
-  <script src="game.js?v=15"></script>
+  <script src="game.js?v=16"></script>
 </body>
 </html>
