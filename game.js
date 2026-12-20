@@ -270,11 +270,11 @@ function update(dt) {
     p.vy=0;
   }
   for(const star of world.stars) if(!star.taken && Math.abs(p.x+p.w/2-star.x)<23 && Math.abs(p.y+p.h/2-star.y)<29) {
-    star.taken=true;score++;hud();checkStarUnlock();
+    star.taken=true;score++;gameAudio.star();hud();checkStarUnlock();
   }
   const special=world.special;
   if(special && !special.taken && Math.abs(p.x+p.w/2-special.x)<32 && Math.abs(p.y+p.h/2-special.y)<34) {
-    special.taken=true;if(special.kind==='poop') unlockPoop(); else if(special.kind==='apple') unlockApple(); else if(special.kind==='bandit') unlockBandit(); else unlockDolphin();
+    special.taken=true;gameAudio.star();if(special.kind==='poop') unlockPoop(); else if(special.kind==='apple') unlockApple(); else if(special.kind==='bandit') unlockBandit(); else unlockDolphin();
   }
   for(const ball of level===5 || level===8 || level===10?[]:world.balls) {
     ball.x=ball.home+Math.sin(clock*(level===11?2.7:1.7)+ball.phase)*(level===11?65:ball.range);
@@ -1806,6 +1806,7 @@ let last=0,acc=0;
 function frame(t) {
   if(!last) last=t;
   const elapsed=Math.min(.05,(t-last)/1000);last=t;clock+=elapsed;
+  gameAudio.setActive(['playing','dance','giant','digest','intestine','ocean','beach','bin','road','apple','lion','arrest','merge'].includes(state) && !saveDialog.open);
   if(state==='merge' && !document.getElementById('save-dialog').open){
     transitionTime+=elapsed;
     if(transitionTime>=2.8){

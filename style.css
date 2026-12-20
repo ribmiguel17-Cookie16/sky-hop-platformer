@@ -35,3 +35,6 @@ canvas{image-rendering:auto}.controls{flex-wrap:wrap}#wardrobe{background:#40547
 .game.is-fullscreen .controls #pause{margin-left:0}
 .game.is-fullscreen .hud{padding:8px 12px}
 @media(max-height:500px){.game.is-fullscreen .stage,.game.is-fullscreen .hud,.game.is-fullscreen .controls{width:min(100%,calc((100dvh - 85px) * 2))}.game.is-fullscreen .controls button{padding:5px 9px}}
+
+#sound{background:#426b83;border-color:#76a2bb}
+#sound[aria-pressed=false]{background:#354359}

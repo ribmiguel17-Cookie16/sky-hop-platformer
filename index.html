@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 23</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 17 e troca estrelas por personagens na Loja.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 24</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 17 e troca estrelas por personagens na Loja.</p></header>
     <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><span id="current-game">Sem partida</span></nav>
     <section id="game" class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
@@ -29,7 +29,7 @@
         <div id="overlay" class="overlay"><div class="card"><h2 id="message">Pet's Hobby</h2><p id="hint">Evita as bolas e chega à bandeira.</p><button id="start">Começar</button><div id="route-options" hidden><button type="button" data-route="15">Ir para o esgoto · Parte 1</button><button type="button" data-route="16">Porta da polícia · Parte 2</button></div></div></div>
         <div id="notice" role="status" aria-live="polite"></div>
       </div>
-      <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="pause">Pausa</button><button id="wardrobe">Vestuário</button><button id="shop">Loja</button><button id="fullscreen" aria-pressed="false">Tela cheia</button></div>
+      <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="pause">Pausa</button><button id="wardrobe">Vestuário</button><button id="shop">Loja</button><button id="fullscreen" aria-pressed="false">Tela cheia</button><button id="sound" aria-pressed="true">Som ligado</button></div>
     </section>
     <footer>Teclado · ← → ou A D para mover · Espaço / W / ↑ para saltar · P para pausar. No fundo do mar, mantém o salto para nadar.</footer>
   </main>
@@ -83,6 +83,7 @@
     <div id="save-list" hidden></div>
     <p id="save-status" role="status" aria-live="polite"></p>
   </dialog>
-  <script src="game.js?v=23"></script>
+  <script src="audio.js?v=24"></script>
+  <script src="game.js?v=24"></script>
 </body>
 </html>
