@@ -61,4 +61,6 @@ No fim do nível 12, uma maçã cai sobre a personagem e leva-a para o nível 13
 
 No fim do nível 13, a personagem sai da maçã e encontra um leão gigante no passeio. No nível 14, segue as setas de dança com as teclas de direção ou os botões no ecrã. Tens quatro segundos por passo. Aos nove acertos chega a polícia. A ronda termina com 11 acertos ou 11 falhas. Podes repetir o duelo se perderes.
 
-No duelo do nível 14, tens 1,7 segundos por passo. Aos nove acertos chega um carro cinzento da polícia com luzes vermelhas e azuis. Ao venceres, a polícia leva-te e ao leão para celas diferentes. Desbloqueias a pessoa 0936, com roupa laranja. No nível 15, explora a prisão, a cantina e as celas e evita os polícias.
+No duelo do nível 14, tens 1,7 segundos por passo. Aos nove acertos chega um carro cinzento da polícia com luzes vermelhas e azuis. Ao venceres, a polícia leva-te e ao leão para celas diferentes. Desbloqueias a prisioneiro 0936, com roupa laranja. No nível 15, explora a prisão, a cantina e as celas e evita os polícias.
+
+No nível 15, as celas vão de Sela 0001 a Sela 0015. O único leão está na Sela 0008. Os prisioneiros das celas têm o número da respetiva sela e diferentes cabelos. Na cantina, os prisioneiros não mostram números. A personagem Prisioneiro 0936 mantém o número na camisola.

@@ -55,7 +55,7 @@ function build() {
     if (!l.gaps.some(([a,b])=>px>a-35 && px<b+35)) stars.push({x:px,y:(level===10?rampY(px):FLOOR)-30,taken:false});
   }
   const balls = [];
-  for (let bx=420; level!==13 && bx<l.width-160; bx+=340) {
+  for (let bx=420; level!==13 && bx<l.width-160; bx+=level===14?680:340) {
     if (!l.gaps.some(([a,b])=>bx>a-85 && bx<b+85))
       balls.push({x:bx,home:bx,y:FLOOR-16,range:32,phase:bx*.01});
   }
@@ -783,7 +783,8 @@ function lionTransition(){
   lionArt(1050-t*485,320,1.55,clock*3);
   ctx.fillStyle='#263a50';ctx.font='bold 24px system-ui';ctx.textAlign='left';ctx.fillText('Um leão gigante desafia-te para dançar!',24,36);
 }
-function prisonerArt(t=0){
+const hairColors=['#854ac4','#359b55','#387dd4','#795039','#242431','#f4f1e8','#e6cb35','#ef83b5','#d8b27b','#d5a12b','#c63b39','#e77826'];
+function prisonerArt(t=0,number='0936',hair=null){
   const step=Math.sin(t*12)*2;
   curve([-5,23,-5,28,-6,32,-8,35+step],'#e87725',6);
   curve([5,23,5,28,6,32,8,35-step],'#e87725',6);
@@ -792,11 +793,26 @@ function prisonerArt(t=0){
   curve([-9,15,-12,19,-12,23,-11,25],'#e87925',5);
   curve([9,15,12,19,12,23,11,25],'#e87925',5);
   circle(-11,26,2.7,'#c98e69');circle(11,26,2.7,'#c98e69');
-  oval(0,7,9,10,'#dca47b');circle(-9,8,2.5,'#c78c66');circle(9,8,2.5,'#c78c66');
+  if(hair && hair.length==='long'){
+    oval(0,12,11,15,hair.color);
+    oval(-9,17,3.5,10,hair.color);oval(9,17,3.5,10,hair.color);
+  }
+  oval(0,7,9,10,'#dca47b');
+  if(hair){
+    oval(0,0,9,5,hair.color);
+    if(hair.length==='long'){
+      curve([-8,2,-10,5,-10,12,-9,17],hair.color,3);
+      curve([8,2,10,5,10,12,9,17],hair.color,3);
+    }else{
+      polygon([[-8,2],[-5,6],[0,2],[4,5],[8,1]],hair.color);
+    }
+  }
   circle(-3,6,1.4,'#42343a');circle(3,6,1.4,'#42343a');
   curve([-3,11,-1,13,1,13,3,11],'#8a5347',1.2);
-  rect(-7,16,14,7,'#f7b36a');ctx.fillStyle='#573829';ctx.font='bold 5px system-ui';
-  ctx.textAlign='center';ctx.fillText('0936',0,21);
+  if(number){
+    rect(-7,16,14,7,'#f7b36a');ctx.fillStyle='#573829';ctx.font='bold 5px system-ui';
+    ctx.textAlign='center';ctx.fillText(number,0,21);
+  }
 }
 function cellBars(x,y,w,h){
   rect(x,y,w,5,'#576675');rect(x,y+h-5,w,5,'#576675');
@@ -824,33 +840,38 @@ function arrestScene(){
 }
 function prisonRoom(){
   rect(0,0,W,H,'#a9b5bd');rect(0,0,W,30,'#778694');
-  const offset=camera*.28;
-  for(let i=-1;i<5;i++){
-    const x=i*310-offset%310,idx=Math.floor(offset/310)+i+1000;
-    rect(x+7,49,294,260,'#637583');rect(x+14,58,280,242,'#91a0a7');
-    rect(x+23,258,245,21,'#687985');rect(x+24,252,239,8,'#bdc9cb');
-    if(idx%3===0){
-      lionArt(x+145,177,.88,clock);
-    }else{
-      ctx.save();ctx.translate(x+145,195);ctx.scale(1.7,1.7);prisonerArt(clock*.2);ctx.restore();
+  const cellWidth=270;
+  for(let n=1;n<=15;n++){
+    const x=(n-1)*cellWidth-camera;
+    if(x>W || x+cellWidth<0) continue;
+    const number=String(n).padStart(4,'0');
+    rect(x+5,49,260,260,'#637583');rect(x+12,58,246,242,'#91a0a7');
+    rect(x+20,258,220,21,'#687985');rect(x+21,252,217,8,'#bdc9cb');
+    if(n===8){
+      lionArt(x+135,177,.88,clock);
+    }else if(![3,6,11,14].includes(n)){
+      const hair=[5,10,13].includes(n)?null:{length:n%2?'long':'short',color:hairColors[(n-1)%hairColors.length]};
+      ctx.save();ctx.translate(x+135,190);ctx.scale(1.9,1.9);
+      prisonerArt(clock*.2,number,hair);ctx.restore();
     }
-    cellBars(x+7,49,294,260);
-    ctx.fillStyle='#34495c';ctx.font='bold 14px system-ui';ctx.textAlign='center';
-    ctx.fillText(idx%3===0?'Cela do leão':'Cela',x+154,43);
+    cellBars(x+5,49,260,260);
+    ctx.fillStyle='#34495c';ctx.font='bold 15px system-ui';ctx.textAlign='center';
+    ctx.fillText('Sela '+number,x+135,43);
   }
   rect(0,310,W,100,'#87949a');
-  for(let i=-1;i<5;i++){
-    const x=i*280-(camera*.55%280);
+  for(let i=0;i<15;i++){
+    const x=i*280-camera*.75;
+    if(x>W || x+280<0) continue;
     rect(x+28,334,195,9,'#c49b6a');rect(x+42,344,6,42,'#536572');rect(x+202,344,6,42,'#536572');
     for(let j=0;j<2;j++){
-      ctx.save();ctx.translate(x+65+j*110,301);ctx.scale(1.25,1.25);prisonerArt(clock*.2);ctx.restore();
+      const id=i*2+j;
+      const hair=id%7===6?null:{length:Math.floor(id/hairColors.length)%2?'long':'short',color:hairColors[id%hairColors.length]};
+      ctx.save();ctx.translate(x+65+j*110,301);ctx.scale(1.25,1.25);prisonerArt(clock*.2,'',hair);ctx.restore();
       oval(x+65+j*110,336,13,3,'#e1d8b8');
     }
   }
-  for(let i=0;i<3;i++){
-    const x=((i*370+clock*22-camera*.45)%1100+1100)%1100-60;
-    officerArt(x,293,1.15,clock+i);
-  }
+  const officerX=((clock*18-camera*.45)%1150+1150)%1150-80;
+  officerArt(officerX,293,1.15,clock);
   rect(12,82,92,22,'#42586a');
   ctx.fillStyle='#e3ecec';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('Cantina',58,98);
   rect(0,0,W,5,'#d3dee0');
@@ -1539,8 +1560,8 @@ function refreshChoices() {
     }
     if(kind==='prisoner'){
       button.disabled=!prisonerUnlocked;
-      button.querySelector('span').textContent=prisonerUnlocked?'Pessoa 0936':'Pessoa 0936 · nível 15';
-      button.title=prisonerUnlocked?'Pessoa 0936':'Vence o duelo de dança';
+      button.querySelector('span').textContent=prisonerUnlocked?'Prisioneiro 0936':'Prisioneiro 0936 · nível 15';
+      button.title=prisonerUnlocked?'Prisioneiro 0936':'Vence o duelo de dança';
     }
     if(kind==='shooting') {
       button.disabled=!shootingUnlocked;
@@ -1621,7 +1642,7 @@ function frame(t) {
     transitionTime+=elapsed;
     if(transitionTime>=6.5){
       prisonerUnlocked=true;animal='prisoner';refreshChoices();state='next';
-      overlay('Pessoa 0936 desbloqueada!','A polícia levou-vos para celas diferentes. Explora a prisão e evita os polícias.','Entrar no nível 15');
+      overlay('Prisioneiro 0936 desbloqueada!','A polícia levou-vos para celas diferentes. Explora a prisão e evita os polícias.','Entrar no nível 15');
     }
   }
   if(state==='lion' && !document.getElementById('save-dialog').open){
