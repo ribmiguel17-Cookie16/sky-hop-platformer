@@ -49,3 +49,9 @@ canvas{image-rendering:auto}.controls{flex-wrap:wrap}#wardrobe{background:#40547
 @media(max-width:480px){.gift-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #court-shoot{background:#e8a447;color:#362411;border-color:#f5c779}
+
+#levels{background:#426b83;border-color:#76a2bb}
+.levels-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:55vh;overflow:auto;padding:3px}
+.levels-list button{text-align:left;padding:10px 12px}
+.levels-list button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:480px){.levels-list{grid-template-columns:1fr}}

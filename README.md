@@ -80,3 +80,9 @@ A posição dos presentes fechados é sorteada e fica guardada no navegador. Os 
 No nível 18, atravessa o estádio coberto de basquetebol e evita as bolas. Depois cais da bancada para o campo do nível 19. Salta com ↑ ou o botão Saltar e lança com Espaço ou Atirar. O jogador adversário tenta bloquear. Acerta 10 cestos antes de falhares 10 para vencer.
 
 Na Loja, a Bola de Basquetebol custa 1000 estrelas e o Jogador de Basquetebol custa 1500.
+
+A Bola de Basquetebol não tem pernas. Ao recolheres 10000 estrelas, a Estrela de Sangue fica disponível no Vestuário.
+
+No nível 19, os adeptos enchem o fundo da bancada. Depois dos cestos, atravessa a saída do estádio no nível 20. No nível 21, corre pela rua durante até dois minutos enquanto gigantes destroem o caminho atrás de ti.
+
+O botão Todos os níveis permite regressar aos níveis já alcançados na partida atual. Os níveis seguintes ficam bloqueados. O progresso dos níveis fica neste navegador.

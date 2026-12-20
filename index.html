@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 27</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 19 e troca estrelas por personagens na Loja.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 28</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 21 e troca estrelas por personagens na Loja.</p></header>
     <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><button id="gift-house">Casa dos Presentes</button><span id="current-game">Sem partida</span></nav>
     <section id="game" class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
@@ -29,7 +29,7 @@
         <div id="overlay" class="overlay"><div class="card"><h2 id="message">Pet's Hobby</h2><p id="hint">Evita as bolas e chega à bandeira.</p><button id="start">Começar</button><div id="route-options" hidden><button type="button" data-route="15">Ir para o esgoto · Parte 1</button><button type="button" data-route="16">Porta da polícia · Parte 2</button></div></div></div>
         <div id="notice" role="status" aria-live="polite"></div>
       </div>
-      <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="court-shoot" hidden>Atirar</button><button id="pause">Pausa</button><button id="wardrobe">Vestuário</button><button id="shop">Loja</button><button id="fullscreen" aria-pressed="false">Tela cheia</button><button id="sound" aria-pressed="true">Som ligado</button></div>
+      <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="court-shoot" hidden>Atirar</button><button id="pause">Pausa</button><button id="wardrobe">Vestuário</button><button id="shop">Loja</button><button id="levels">Todos os níveis</button><button id="fullscreen" aria-pressed="false">Tela cheia</button><button id="sound" aria-pressed="true">Som ligado</button></div>
     </section>
     <footer>Teclado · ← → ou A D para mover · Espaço / W / ↑ para saltar · P para pausar. No fundo do mar, mantém o salto para nadar.</footer>
   </main>
@@ -44,6 +44,7 @@
       <button class="choice" data-animal="hamster" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Hamster · bloqueado</span></button>
       <button class="choice" data-animal="banana" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Banana · bloqueada</span></button>
       <button class="choice" data-animal="star" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Estrela · 100 estrelas</span></button>
+      <button class="choice" data-animal="bloodStar" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Estrela de Sangue · 10000 estrelas</span></button>
       <button class="choice" data-animal="poop" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Cócó · estrela castanha</span></button>
       <button class="choice" data-animal="rat" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Rato · nível 8</span></button>
       <button class="choice" data-animal="shooting" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Estrela cadente · 1000</span></button>
@@ -108,8 +109,13 @@
     <div id="save-list" hidden></div>
     <p id="save-status" role="status" aria-live="polite"></p>
   </dialog>
-  <script src="audio.js?v=27"></script>
-  <script src="gifts.js?v=27"></script>
-  <script src="game.js?v=27"></script>
+  <dialog id="levels-dialog" aria-labelledby="levels-title">
+    <div class="closet-head"><h2 id="levels-title">Todos os níveis</h2><button id="close-levels" aria-label="Fechar níveis">✕</button></div>
+    <p>Escolhe um nível que já alcançaste nesta partida. Os níveis seguintes ficam bloqueados.</p>
+    <div id="levels-list" class="levels-list"></div>
+  </dialog>
+  <script src="audio.js?v=28"></script>
+  <script src="gifts.js?v=28"></script>
+  <script src="game.js?v=28"></script>
 </body>
 </html>
