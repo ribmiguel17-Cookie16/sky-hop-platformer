@@ -13,8 +13,12 @@ let animal = 'dog', swimCooldown = 0, resumeAfterCloset = false;
 let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false, starUnlocked = false, poopUnlocked = false, ratUnlocked = false, shootingUnlocked = false;
 let noticeTimer, giantTime = 0, digestTime = 0, intestineTime = 0, oceanTime = 0, beachTime = 0, levelTime = 0, bananaTimer = 0, invulnerable = 0;
 let crabUnlocked=false, appleUnlocked=false, transitionTime=0, trashTimer=0, trashObjects=[];
+let pausedFrom='playing', dance={step:0,hits:0,misses:0,remaining:4,feedback:0,direction:'right',last:'',policeTime:0};
+const danceDirections=['right','left','up','down'];
+const danceSymbols={right:'→',left:'←',up:'↑',down:'↓'};
+const danceLabels={right:'Direita',left:'Esquerda',up:'Cima',down:'Baixo'};
 let fallingBananas = [], runName = '', runId = '', menuResume = false;
-const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago','Sanita','Cano','Lata no oceano','Praia','Colina de lixo','Estrada','Dentro da maçã'];
+const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago','Sanita','Cano','Lata no oceano','Praia','Colina de lixo','Estrada','Dentro da maçã','Duelo de dança'];
 const layouts = [
   {width:3400,gaps:[[690,805],[1480,1600],[2350,2470]], ledges:[[340,325,145],[520,270,120],[910,315,155],[1150,265,150],[1340,330,105],[1710,320,150],[1950,265,150],[2180,320,125],[2580,320,160],[2820,270,150],[3060,325,130]]},
   {width:3900,gaps:[[580,700],[1210,1350],[1980,2120],[2780,2920],[3350,3480]], ledges:[[300,320,130],[460,265,100],[790,325,145],[1010,270,150],[1390,320,155],[1650,265,145],[1840,325,100],[2220,320,160],[2470,260,150],[2650,325,100],[3000,320,150],[3170,270,120],[3560,320,150]]},
@@ -28,7 +32,8 @@ const layouts = [
   {width:4000,gaps:[[680,810],[1450,1590],[2300,2440],[3120,3270]],ledges:[[250,325,145],[460,270,145],[850,320,150],[1080,265,150],[1290,330,110],[1630,320,145],[1870,265,150],[2100,320,110],[2490,320,145],[2730,270,150],[2960,325,110],[3320,320,145],[3560,270,150],[3760,325,120]]},
   {width:3400,gaps:[],ledges:[]},
   {width:4100,gaps:[[900,1020],[2080,2210],[3210,3340]],ledges:[[280,325,145],[520,270,140],[1090,325,150],[1340,270,145],[1610,320,145],[2290,325,150],[2550,270,145],[2820,320,150],[3420,325,150],[3680,270,145]]},
-  {width:4000,gaps:[[760,880],[1510,1650],[2390,2530],[3180,3310]],ledges:[[260,325,145],[480,270,145],[920,320,145],[1150,265,145],[1350,325,110],[1700,320,150],[1950,265,150],[2160,325,115],[2580,320,150],[2820,265,150],[3020,325,115],[3360,320,150],[3600,270,145],[3800,325,100]]}
+  {width:4000,gaps:[[760,880],[1510,1650],[2390,2530],[3180,3310]],ledges:[[260,325,145],[480,270,145],[920,320,145],[1150,265,145],[1350,325,110],[1700,320,150],[1950,265,150],[2160,325,115],[2580,320,150],[2820,265,150],[3020,325,115],[3360,320,150],[3600,270,145],[3800,325,100]]},
+  {width:960,gaps:[],ledges:[]}
 ];
 function rampY(x){return FLOOR-Math.round(Math.max(0,Math.min(1,(x-220)/2800))*145);}
 function build() {
@@ -44,11 +49,11 @@ function build() {
   for (const [px,y,w] of l.ledges) solids.push({x:px,y,w,h:20});
   const stars = [];
   for (const [px,y,w] of l.ledges) for (let i=0;i<3;i++) stars.push({x:px+22+i*(w-44)/2,y:y-25,taken:false});
-  for (let px=90;px<l.width-110;px+=105) {
+  for (let px=90;level!==13 && px<l.width-110;px+=105) {
     if (!l.gaps.some(([a,b])=>px>a-35 && px<b+35)) stars.push({x:px,y:(level===10?rampY(px):FLOOR)-30,taken:false});
   }
   const balls = [];
-  for (let bx=420; bx<l.width-160; bx+=340) {
+  for (let bx=420; level!==13 && bx<l.width-160; bx+=340) {
     if (!l.gaps.some(([a,b])=>bx>a-85 && bx<b+85))
       balls.push({x:bx,home:bx,y:FLOOR-16,range:32,phase:bx*.01});
   }
@@ -109,11 +114,15 @@ function overlay(title,hint,button) {
 }
 function begin() {
   if (state==='over' || state==='won' || state==='ready') {openGameMenu('new');return;}
-  else if (state==='next') {level++;build();resetLevelExtras();}
+  if(state==='danceLost'){startDance();return;}
+  if(state==='paused'){
+    state=pausedFrom;ui.overlay.hidden=true;ui.pause.textContent='Pausa';syncDanceUI();return;
+  }
+  if (state==='next') {level++;build();resetLevelExtras();if(level===13){startDance();return;}}
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();
 }
 function pause() {
-  if (state==='playing') {state='paused';clearKeys();overlay('Em pausa','Continua quando quiseres.','Continuar');ui.pause.textContent='Continuar';}
+  if (state==='playing' || state==='dance') {pausedFrom=state;state='paused';clearKeys();syncDanceUI();overlay('Em pausa','Continua quando quiseres.','Continuar');ui.pause.textContent='Continuar';}
   else if (state==='paused') begin();
 }
 function clearKeys(){keys.left=keys.right=keys.jump=false;jumpQueued=false;}
@@ -124,11 +133,14 @@ function setKey(key,down) {
 const map = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump'};
 window.addEventListener('keydown',e=>{
   if(document.getElementById('closet').open || document.getElementById('save-dialog').open || document.getElementById('shop-dialog').open) return;
+  if(state==='dance' && danceKeys[e.code]){
+    e.preventDefault();if(!e.repeat) answerDance(danceKeys[e.code]);return;
+  }
   if (map[e.code]) {if(state==='playing'){e.preventDefault();setKey(map[e.code],true);}}
   if (e.code==='KeyP' && !e.repeat) pause();
 });
 window.addEventListener('keyup',e=>{if(map[e.code]) setKey(map[e.code],false);});
-window.addEventListener('blur',()=>{clearKeys();if(state==='playing') pause();});
+window.addEventListener('blur',()=>{clearKeys();if(state==='playing' || state==='dance') pause();});
 document.querySelectorAll('[data-key]').forEach(btn=>{
   btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);if(state==='playing') setKey(btn.dataset.key,true);});
   for (const event of ['pointerup','pointercancel','lostpointercapture']) btn.addEventListener(event,()=>setKey(btn.dataset.key,false));
@@ -232,6 +244,7 @@ function update(dt) {
       crabUnlocked=true;animal='crab';lives=Math.max(lives,3);refreshChoices();hud();
       state='bin';transitionTime=0;ui.overlay.hidden=true;
     }
+    else if(level===12){state='lion';transitionTime=0;ui.overlay.hidden=true;}
     else if(level===11){state='apple';transitionTime=0;ui.overlay.hidden=true;}
     else if(level===10){state='road';transitionTime=0;ui.overlay.hidden=true;}
     else if(level===3){unlockHamster();state='giant';giantTime=0;ui.overlay.hidden=true;}
@@ -632,6 +645,109 @@ function appleTransition(){
   if(zoom>.7){ctx.globalAlpha=(zoom-.7)/.3;appleRoom();ctx.globalAlpha=1;}
   ctx.fillStyle='#28465a';ctx.font='bold 22px system-ui';ctx.textAlign='left';ctx.fillText('Dentro da maçã!',24,35);
 }
+const danceKeys={ArrowRight:'right',ArrowLeft:'left',ArrowUp:'up',ArrowDown:'down'};
+function startDance(){
+  dance={step:0,hits:0,misses:0,remaining:4,feedback:0,direction:'right',last:'',policeTime:0};
+  state='dance';ui.overlay.hidden=true;ui.pause.textContent='Pausa';clearKeys();nextDanceDirection();hud();syncDanceUI();
+}
+function nextDanceDirection(){
+  const choices=danceDirections.filter(d=>d!==dance.direction);
+  dance.direction=choices[Math.floor(Math.random()*choices.length)];
+  dance.remaining=4;dance.feedback=0;dance.last='';syncDanceUI();
+}
+function syncDanceUI(){
+  const panel=document.getElementById('dance-panel');
+  panel.hidden=state!=='dance';
+  if(state!=='dance') return;
+  document.getElementById('dance-count').textContent='Passo '+Math.min(20,dance.step+1)+'/20 · Acertos '+dance.hits+'/11 · Falhas '+dance.misses+'/11';
+  document.getElementById('dance-arrow').textContent=dance.feedback>0?dance.last:danceSymbols[dance.direction];
+  document.getElementById('dance-timer').style.width=(dance.remaining/4*100)+'%';
+  document.getElementById('dance-clock').textContent=dance.feedback>0?'':Math.max(0,dance.remaining).toFixed(1)+' s';
+}
+function answerDance(direction){
+  if(state!=='dance' || dance.feedback>0) return;
+  const correct=direction===dance.direction;
+  dance.step++;if(correct) dance.hits++;else dance.misses++;
+  dance.last=correct?'✓':'✗';dance.feedback=.55;
+  syncDanceUI();
+}
+function tickDance(dt){
+  if(dance.hits>=9) dance.policeTime+=dt;
+  if(dance.feedback>0){
+    dance.feedback-=dt;
+    if(dance.feedback<=0){
+      if(dance.hits>=11){state='won';syncDanceUI();overlay('Venceste o leão!','Acertaste 11 passos de dança.','Novo jogo');}
+      else if(dance.misses>=11){state='danceLost';syncDanceUI();overlay('O leão ganhou esta ronda','Falhaste 11 passos. Podes repetir o duelo.','Repetir dança');}
+      else nextDanceDirection();
+    }
+  } else {
+    dance.remaining=Math.max(0,dance.remaining-dt);
+    if(dance.remaining<=0) answerDance('timeout');
+  }
+  syncDanceUI();
+}
+function sidewalkScene(){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#83c8ed');g.addColorStop(1,'#f8dbac');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  circle(818,66,32,'#fff0bb');
+  for(let i=0;i<8;i++){
+    const x=i*135-20,h=125+(i*37%85);
+    rect(x,310-h,119,h,'#7e94a8');rect(x+5,315-h,109,h-5,'#9bafba');
+    for(let r=0;r<4;r++) for(let c=0;c<4;c++) rect(x+13+c*25,325-h+r*28,13,16,'#cbe1df');
+  }
+  rect(0,310,W,100,'#a5a9a4');rect(0,395,W,15,'#737d80');
+  for(let x=0;x<W;x+=65){rect(x,312,2,82,'#87928e');rect(x,349,65,2,'#87928e');}
+  rect(0,410,W,70,'#596779');
+  for(let x=0;x<W;x+=100) rect(x,448,48,4,'#eee0a1');
+}
+function lionArt(x,y,scale,t){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  const sway=Math.sin(t*5)*5;
+  curve([35,55,70,53,64,27,79,25],'#ad7438',7);oval(79,24,7,10,'#985020');
+  oval(0,79,54,9,'#66757566');
+  oval(-25,63,13,21,'#c98836');oval(25,63,13,21,'#c98836');
+  oval(-27,79+sway,19,8,'#e5ac59');oval(27,79-sway,19,8,'#e5ac59');
+  oval(0,40,39,34,'#d99542');oval(0,43,23,25,'#f1c778');
+  oval(-42,39+sway,10,23,'#d99542',-.5);oval(42,39-sway,10,23,'#d99542',.5);
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8;oval(Math.cos(a)*37,Math.sin(a)*36-3,13,15,i%2?'#a95f27':'#ba7130',a);
+  }
+  oval(0,-3,34,32,'#e7aa55');circle(-26,-26,9,'#d18b3b');circle(26,-26,9,'#d18b3b');
+  oval(0,9,23,15,'#f4cf85');oval(-12,-7,4,6,'#54392b');oval(12,-7,4,6,'#54392b');
+  oval(0,3,7,4,'#69412e');curve([-8,13,-4,18,4,18,8,13],'#82503b',2);
+  ctx.restore();
+}
+function policeArt(){
+  for(let i=0;i<2;i++){
+    const x=820+i*65;
+    curve([x-7,356,x-7,371,x-9,388,x-11,398],'#334865',8);
+    curve([x+7,356,x+7,371,x+9,388,x+11,398],'#334865',8);
+    oval(x,340,19,26,'#43648c');circle(x,310,15,'#d6a17b');
+    oval(x,297,19,6,'#304b72');rect(x-12,288,24,10,'#43648c');
+    circle(x+5,309,2,'#40352f');
+  }
+}
+function danceScene(){
+  sidewalkScene();
+  const t=clock*3;
+  ctx.save();ctx.translate(565,320+Math.sin(t)*3);lionArt(0,0,1.55,t);ctx.restore();
+  if(state==='dance' || state==='paused' || state==='danceLost' || state==='won'){
+    ctx.save();ctx.translate(290,365+Math.sin(t*2)*4);ctx.rotate(Math.sin(t*2)*.12);
+    drawAnimal(animal,0,-18,1,clock*2);ctx.restore();
+  }
+  if(dance.hits>=9){
+    ctx.save();ctx.translate(Math.max(0,160-dance.policeTime*100),0);policeArt();ctx.restore();
+    ctx.fillStyle='#243b54';ctx.font='bold 17px system-ui';ctx.textAlign='right';ctx.fillText('A polícia chegou!',W-20,28);
+  }
+}
+function lionTransition(){
+  sidewalkScene();
+  const t=Math.min(1,transitionTime/3.5);
+  ctx.save();ctx.translate(70-t*130,345);ctx.scale(3.2,3.2);appleArt();ctx.restore();
+  ctx.save();ctx.translate(105+t*185,360);drawAnimal(animal,0,-18,1,clock);ctx.restore();
+  lionArt(1050-t*485,320,1.55,clock*3);
+  ctx.fillStyle='#263a50';ctx.font='bold 24px system-ui';ctx.textAlign='left';ctx.fillText('Um leão gigante desafia-te para dançar!',24,36);
+}
 function backdrop() {
   if(level===12){appleRoom();return;}
   if(level===10){rubbishRoom();return;}
@@ -988,6 +1104,8 @@ function intestineScene() {
   ctx.fillText('Ânus',650,331);ctx.fillText('Sanita',790,462);
 }
 function draw() {
+  if(state==='lion'){lionTransition();return;}
+  if(level===13){danceScene();return;}
   if(state==='apple'){appleTransition();return;}
   if(state==='bin' || state==='road'){transitionScene();return;}
   if(state==='giant'){giantScene();return;}
@@ -1107,7 +1225,7 @@ function updateRunLabel() {
   document.getElementById('save-game').disabled=!runId;
 }
 function openGameMenu(view) {
-  menuResume=state==='playing';
+  menuResume=state==='playing' || state==='dance';
   if(menuResume) pause();
   if(!saveDialog.open) saveDialog.showModal();
   showMenu(view);
@@ -1136,7 +1254,7 @@ function snapshot() {
   return {
     version:1,id:runId,name:runName,updated:Date.now(),level,score,lives,animal,spentStars,purchases:{...purchases},
     unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked,star:starUnlocked,poop:poopUnlocked,rat:ratUnlocked,shooting:shootingUnlocked,crab:crabUnlocked,apple:appleUnlocked},
-    state:state==='paused'?'playing':state,player:{...player},camera,clock,
+    state:state==='paused'?pausedFrom:state,player:{...player},camera,clock,dance:{...dance},
     stars:world.stars.map(s=>s.taken),balls:world.balls.map(b=>b.x),
     special:world.special?{...world.special}:null,
     fallingBananas:fallingBananas.map(b=>({...b})),levelTime,bananaTimer,invulnerable,swimCooldown,giantTime,digestTime,intestineTime,oceanTime,beachTime,
@@ -1156,7 +1274,7 @@ function saveRun(name) {
 }
 function loadRun(data) {
   if(!data || data.version!==1 || !Number.isInteger(data.level) || !layouts[data.level] ||
-    !data.player || !Array.isArray(data.stars) || !['playing','next','giant','digest','intestine','ocean','beach','bin','road','apple','over','won'].includes(data.state)) {
+    !data.player || !Array.isArray(data.stars) || !['playing','next','giant','digest','intestine','ocean','beach','bin','road','apple','lion','dance','danceLost','over','won'].includes(data.state)) {
     saveStatus.textContent='Este jogo guardado não pode ser aberto.';return;
   }
   runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
@@ -1182,6 +1300,7 @@ function loadRun(data) {
   levelTime=data.levelTime||0;bananaTimer=data.bananaTimer||0;invulnerable=data.invulnerable||0;
   swimCooldown=data.swimCooldown||0;giantTime=data.giantTime||0;digestTime=data.digestTime||0;intestineTime=data.intestineTime||0;oceanTime=data.oceanTime||0;beachTime=data.beachTime||0;
   transitionTime=data.transitionTime||0;trashTimer=data.trashTimer||0;
+  dance=data.dance?{...data.dance}:{step:0,hits:0,misses:0,remaining:4,feedback:0,direction:'right',last:'',policeTime:0};
   trashObjects=Array.isArray(data.trashObjects)?data.trashObjects.map(o=>({...o})):[];
   state=data.state;clearKeys();refreshChoices();hud();updateRunLabel();
   if(state==='won' && level===5){state='intestine';intestineTime=0;}
@@ -1191,10 +1310,11 @@ function loadRun(data) {
     crabUnlocked=true;animal='crab';lives=Math.max(3,lives);state='bin';transitionTime=0;refreshChoices();hud();
   }
   if(state==='won' && level===11){state='apple';transitionTime=0;}
-  if(state==='next'||state==='over'||state==='won') {
+  if(state==='won' && level===12){state='lion';transitionTime=0;}
+  if(state==='next'||state==='over'||state==='won'||state==='danceLost') {
     const o=data.overlay||{};overlay(o.title||'Partida',o.hint||'',o.button||'Continuar');
   } else ui.overlay.hidden=true;
-  ui.pause.textContent='Pausa';menuResume=false;saveDialog.close();return true;
+  ui.pause.textContent='Pausa';menuResume=false;syncDanceUI();saveDialog.close();return true;
 }
 function confirmRestart(data) {
   nameForm.hidden=true;saveList.hidden=false;saveList.replaceChildren();saveStatus.textContent='';
@@ -1313,7 +1433,7 @@ function refreshChoices() {
   }
 }
 document.getElementById('wardrobe').addEventListener('click',()=>{
-  resumeAfterCloset=state==='playing';
+  resumeAfterCloset=state==='playing' || state==='dance';
   if(resumeAfterCloset) pause();
   closet.showModal();refreshChoices();
 });
@@ -1342,7 +1462,7 @@ function refreshShop() {
   }
 }
 document.getElementById('shop').addEventListener('click',()=>{
-  resumeAfterShop=state==='playing';
+  resumeAfterShop=state==='playing' || state==='dance';
   if(resumeAfterShop) pause();
   document.getElementById('shop-status').textContent='';
   refreshShop();shopDialog.showModal();
@@ -1363,11 +1483,19 @@ for(const button of shopButtons) button.addEventListener('click',()=>{
   refreshChoices();hud();refreshShop();
   document.getElementById('shop-status').textContent=shopNames[kind]+' comprado! Carrega em Selecionar para jogar com a personagem.';
 });
-refreshChoices();build();hud();updateRunLabel();
+document.querySelectorAll('[data-dance]').forEach(button=>button.addEventListener('click',()=>answerDance(button.dataset.dance)));
+refreshChoices();build();hud();updateRunLabel();syncDanceUI();
 let last=0,acc=0;
 function frame(t) {
   if(!last) last=t;
   const elapsed=Math.min(.05,(t-last)/1000);last=t;clock+=elapsed;
+  if(state==='dance') tickDance(elapsed);
+  if(state==='lion' && !document.getElementById('save-dialog').open){
+    transitionTime+=elapsed;
+    if(transitionTime>=3.5){
+      state='next';overlay('Nível 14 · Duelo de dança','Segue as setas. Acerta 11 passos para vencer o leão.','Dançar');
+    }
+  }
   if((state==='bin' || state==='road' || state==='apple') && !document.getElementById('save-dialog').open){
     transitionTime+=elapsed;
     if(transitionTime>=4.5){

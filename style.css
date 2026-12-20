@@ -7,3 +7,14 @@ canvas{image-rendering:auto}.controls{flex-wrap:wrap}#wardrobe{background:#40547
  .choices{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:480px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
  #shop{background:#426b83;border-color:#76a2bb}.shop-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.shop-item strong,.shop-item small{font-size:.78rem}.shop-item small{color:#a7ead8}.shop-item:disabled small{color:#e0e8f4}#shop-status:empty{display:none}#shop-balance{font-weight:700;color:#d9e9ff}#shop-dialog h2{margin:4px 0;font-size:2rem}.choices{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:480px){.shop-items{gap:5px}.shop-item{font-size:.72rem;padding:6px 3px}.choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .shop-items{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:480px){.shop-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.dance-panel{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:clamp(5px,1.5vw,16px);color:#fff}
+.dance-panel[hidden]{display:none}
+.dance-heading{display:flex;align-items:center;gap:12px;background:#172841e8;border-radius:12px;padding:5px 12px;font-size:clamp(10px,1.8vw,16px)}
+.dance-progress{width:min(300px,65%);height:6px;border-radius:8px;overflow:hidden;background:#243b55;margin-top:5px}
+#dance-timer{height:100%;background:#74e3cf}
+.dance-arrow{font-size:clamp(26px,6vw,65px);font-weight:900;line-height:1;text-shadow:0 2px 6px #24364e;background:#20354cce;border-radius:12px;padding:0 12px;margin-top:4px}
+.dance-buttons{display:flex;gap:8px;margin-top:auto;pointer-events:auto}
+.dance-buttons button{width:clamp(36px,7vw,68px);height:clamp(34px,6vw,55px);padding:0;font-size:clamp(20px,4vw,36px);background:#20354ceF;border:2px solid #a8dfe2;touch-action:manipulation}
+.dance-buttons button:active{background:#397e81}
+@media(max-width:480px){.dance-heading{padding:3px 6px;gap:5px}.dance-progress{height:4px;margin-top:2px}.dance-arrow{margin-top:2px;padding:0 7px}.dance-buttons{gap:5px}}

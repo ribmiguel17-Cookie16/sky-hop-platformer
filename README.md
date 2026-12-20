@@ -58,3 +58,5 @@ Depois do nível 10, desbloqueias o caranguejo e recuperas as vidas perdidas. Um
 No nível 11, sobe a colina de lixo. Salta por cima dos objetos que caem e rolam pela rampa para evitar voltar ao início. No fim, o caixote cai e a personagem rebola para a estrada do nível 12, onde os carros são os obstáculos.
 
 No fim do nível 12, uma maçã cai sobre a personagem e leva-a para o nível 13. Dentro da maçã, evita as minhocas e apanha a estrela especial para desbloquear a personagem maçã.
+
+No fim do nível 13, a personagem sai da maçã e encontra um leão gigante no passeio. No nível 14, segue as setas de dança com as teclas de direção ou os botões no ecrã. Tens quatro segundos por passo. Aos nove acertos chega a polícia. A ronda termina com 11 acertos ou 11 falhas. Podes repetir o duelo se perderes.

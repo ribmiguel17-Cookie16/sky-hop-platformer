@@ -5,16 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 18</div><h1>Pet's Hobby</h1><p>Explora treze níveis e troca estrelas por personagens na Loja.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 19</div><h1>Pet's Hobby</h1><p>Explora catorze níveis e troca estrelas por personagens na Loja.</p></header>
     <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><span id="current-game">Sem partida</span></nav>
     <section class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
       <div class="stage">
         <canvas id="screen" width="960" height="480" aria-label="Área do jogo"></canvas>
+        <div id="dance-panel" class="dance-panel" hidden>
+          <div class="dance-heading"><strong id="dance-count"></strong><span id="dance-clock"></span></div>
+          <div class="dance-progress"><div id="dance-timer"></div></div>
+          <div id="dance-arrow" class="dance-arrow" aria-live="polite"></div>
+          <div class="dance-buttons" aria-label="Setas de dança">
+            <button type="button" data-dance="left" aria-label="Dançar para a esquerda">←</button>
+            <button type="button" data-dance="up" aria-label="Dançar para cima">↑</button>
+            <button type="button" data-dance="down" aria-label="Dançar para baixo">↓</button>
+            <button type="button" data-dance="right" aria-label="Dançar para a direita">→</button>
+          </div>
+        </div>
         <div id="overlay" class="overlay"><div class="card"><h2 id="message">Pet's Hobby</h2><p id="hint">Evita as bolas e chega à bandeira.</p><button id="start">Começar</button></div></div>
         <div id="notice" role="status" aria-live="polite"></div>
       </div>
@@ -68,6 +79,6 @@
     <div id="save-list" hidden></div>
     <p id="save-status" role="status" aria-live="polite"></p>
   </dialog>
-  <script src="game.js?v=18"></script>
+  <script src="game.js?v=19"></script>
 </body>
 </html>
