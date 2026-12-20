@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 28</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 21 e troca estrelas por personagens na Loja.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 29</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 21 e troca estrelas por personagens na Loja.</p></header>
     <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><button id="gift-house">Casa dos Presentes</button><span id="current-game">Sem partida</span></nav>
     <section id="game" class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
@@ -63,6 +63,8 @@
       <button class="choice" data-animal="basketPlayer" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Jogador de Basquetebol · Loja</span></button>
       <button class="choice" data-animal="bandit" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Bandido de Rua · nível 17</span></button>
       <button class="choice" data-animal="book" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro · Loja</span></button>
+      <button class="choice" data-animal="goldCoin" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Moeda de Ouro · Loja</span></button>
+      <button class="choice" data-animal="pillow" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Almofada · Loja</span></button>
       <button class="choice" data-animal="apple" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Maçã · estrela do nível 13</span></button>
       <button class="choice" data-animal="crab" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Caranguejo · nível 10</span></button>
       <button class="choice" data-animal="kiwi" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Kiwi · Loja</span></button>
@@ -94,6 +96,8 @@
       <button class="choice shop-item" data-shop="basketball"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Bola de Basquetebol</span><strong>1000 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="basketPlayer"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Jogador de Basquetebol</span><strong>1500 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="book"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro</span><strong>700 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="goldCoin"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Moeda de Ouro</span><strong>1300 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="pillow"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Almofada</span><strong>800 estrelas</strong><small>Comprar</small></button>
     </div>
     <p id="shop-status" role="status" aria-live="polite"></p>
   </dialog>
@@ -114,8 +118,8 @@
     <p>Escolhe um nível que já alcançaste nesta partida. Os níveis seguintes ficam bloqueados.</p>
     <div id="levels-list" class="levels-list"></div>
   </dialog>
-  <script src="audio.js?v=28"></script>
-  <script src="gifts.js?v=28"></script>
-  <script src="game.js?v=28"></script>
+  <script src="audio.js?v=29"></script>
+  <script src="gifts.js?v=29"></script>
+  <script src="game.js?v=29"></script>
 </body>
 </html>

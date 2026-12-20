@@ -5,12 +5,12 @@ const ui = Object.fromEntries(['level','score','lives','overlay','message','hint
 const W = 960, H = 480, FLOOR = 410, STEP = 1/120;
 const keys = {left:false,right:false,jump:false};
 let state = 'ready', level = 0, score = 0, lives = 3, world, player, camera = 0, jumpQueued = false, clock = 0;
-const animals = ['dog','cat','bird','dolphin','hamster','banana','star','bloodStar','poop','rat','shooting','glasses','chicken','square','kiwi','crab','apple','prisoner','bandit','book','basketball','basketPlayer',...giftEvent.keys];
-const shopPrices={glasses:1000,chicken:900,square:1400,kiwi:1000,book:700,basketball:1000,basketPlayer:1500,
+const animals = ['dog','cat','bird','dolphin','hamster','banana','star','bloodStar','poop','rat','shooting','glasses','chicken','square','kiwi','crab','apple','prisoner','bandit','book','basketball','basketPlayer','goldCoin','pillow',...giftEvent.keys];
+const shopPrices={glasses:1000,chicken:900,square:1400,kiwi:1000,book:700,basketball:1000,basketPlayer:1500,goldCoin:1300,pillow:800,
   ...Object.fromEntries(giftEvent.keys.map(k=>[k,k==='santa'?1600:1000]))};
-const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro',kiwi:'Kiwi',book:'Livro',basketball:'Bola de Basquetebol',basketPlayer:'Jogador de Basquetebol',...giftEvent.names};
+const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro',kiwi:'Kiwi',book:'Livro',basketball:'Bola de Basquetebol',basketPlayer:'Jogador de Basquetebol',goldCoin:'Moeda de Ouro',pillow:'Almofada',...giftEvent.names};
 function ownsShop(kind){return giftEvent.keys.includes(kind)?giftEvent.owns(kind):!!purchases[kind];}
-let purchases={glasses:false,chicken:false,square:false,kiwi:false,book:false,basketball:false,basketPlayer:false}, spentStars=0, resumeAfterShop=false;
+let purchases={glasses:false,chicken:false,square:false,kiwi:false,book:false,basketball:false,basketPlayer:false,goldCoin:false,pillow:false}, spentStars=0, resumeAfterShop=false;
 let animal = 'dog', swimCooldown = 0, resumeAfterCloset = false;
 let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false, starUnlocked = false, poopUnlocked = false, ratUnlocked = false, shootingUnlocked = false;
 let noticeTimer, giantTime = 0, digestTime = 0, intestineTime = 0, oceanTime = 0, beachTime = 0, levelTime = 0, bananaTimer = 0, invulnerable = 0;
@@ -157,7 +157,7 @@ function begin() {
     level=level===15 || level===16?17:level+1;build();resetLevelExtras();
     if(level===13){startDance();recordCheckpoint();return;}
     if(level===19){startCourt();recordCheckpoint();return;}
-    if(level===21) startChase();
+    if(level===21){lives=Math.max(lives,3);startChase();}
   }
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();
   if(advancing) recordCheckpoint();
@@ -1401,6 +1401,23 @@ function drawAnimal(kind,x,y,face,t) {
     banditArt(t);
   } else if(kind==='book'){
     bookArt(t);
+  } else if(kind==='goldCoin'){
+    curve([-6,26,-6,30,-8,34,-11,35],'#a46b1d',3);
+    curve([6,26,6,30,8,34,11,35],'#a46b1d',3);
+    oval(0,14,16,15,'#a86b19');oval(-1,13,14.5,14,'#f9c843');
+    oval(-1,13,11.5,11,'#d99a22');oval(-1,13,10,9.5,'#ffdb68');
+    curve([-10,8,-7,3,0,2,5,5],'#fff0ad',2);
+    oval(-5,12,1.6,2.2,'#68451c');oval(3,12,1.6,2.2,'#68451c');
+    curve([-4,17,-2,20,1,20,4,17],'#68451c',1.5);
+  } else if(kind==='pillow'){
+    curve([-6,26,-6,30,-8,34,-11,35],'#8194ac',3);
+    curve([6,26,6,30,8,34,11,35],'#8194ac',3);
+    polygon([[-18,1],[-10,3],[10,3],[18,1],[16,10],[16,21],[18,28],[9,26],[-9,26],[-18,28],[-16,19],[-16,9]],'#a9bbcf');
+    oval(0,14,16,12,'#e5edf5');oval(-1,12,14,10,'#ffffff');
+    curve([-15,6,-13,9,-13,19,-15,23],'#b8c8d8',1.2);
+    curve([15,6,13,9,13,19,15,23],'#b8c8d8',1.2);
+    oval(-5,12,1.7,2.3,'#354558');oval(5,12,1.7,2.3,'#354558');
+    curve([-4,17,-2,20,2,20,4,17],'#354558',1.5);
   } else if(kind==='prisoner'){
     prisonerArt(t);
   } else if(kind==='apple'){
@@ -1881,7 +1898,7 @@ function showMenu(view) {
 function startNewRun(name) {
   runId=newId();runName=name;level=0;score=0;lives=3;
   dolphinUnlocked=hamsterUnlocked=bananaUnlocked=starUnlocked=poopUnlocked=ratUnlocked=shootingUnlocked=crabUnlocked=appleUnlocked=prisonerUnlocked=banditUnlocked=bloodUnlocked=false;animal='dog';chase=null;
-  purchases={glasses:false,chicken:false,square:false,kiwi:false,book:false,basketball:false,basketPlayer:false};spentStars=0;court=null;
+  purchases={glasses:false,chicken:false,square:false,kiwi:false,book:false,basketball:false,basketPlayer:false,goldCoin:false,pillow:false};spentStars=0;court=null;
   resetLevelExtras();build();clearKeys();refreshChoices();
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();updateRunLabel();recordCheckpoint();
 }
@@ -1913,7 +1930,7 @@ function loadRun(data) {
     saveStatus.textContent='Este jogo guardado não pode ser aberto.';return;
   }
   runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
-  purchases={glasses:!!data.purchases?.glasses,chicken:!!data.purchases?.chicken,square:!!data.purchases?.square,kiwi:!!data.purchases?.kiwi,book:!!data.purchases?.book,basketball:!!data.purchases?.basketball,basketPlayer:!!data.purchases?.basketPlayer};
+  purchases={glasses:!!data.purchases?.glasses,chicken:!!data.purchases?.chicken,square:!!data.purchases?.square,kiwi:!!data.purchases?.kiwi,book:!!data.purchases?.book,basketball:!!data.purchases?.basketball,basketPlayer:!!data.purchases?.basketPlayer,goldCoin:!!data.purchases?.goldCoin,pillow:!!data.purchases?.pillow};
   spentStars=Number.isFinite(data.spentStars)?Math.max(0,Math.min(score,data.spentStars)):0;
   dolphinUnlocked=!!data.unlocks?.dolphin;hamsterUnlocked=!!data.unlocks?.hamster;
   bananaUnlocked=!!data.unlocks?.banana || level>5 ||

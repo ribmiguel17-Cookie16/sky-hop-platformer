@@ -86,3 +86,5 @@ A Bola de Basquetebol não tem pernas. Ao recolheres 10000 estrelas, a Estrela d
 No nível 19, os adeptos enchem o fundo da bancada. Depois dos cestos, atravessa a saída do estádio no nível 20. No nível 21, corre pela rua durante até dois minutos enquanto gigantes destroem o caminho atrás de ti.
 
 O botão Todos os níveis permite regressar aos níveis já alcançados na partida atual. Os níveis seguintes ficam bloqueados. O progresso dos níveis fica neste navegador.
+
+A Moeda de Ouro custa 1300 estrelas e a Almofada custa 800. Ambas têm cara e pernas e ficam disponíveis no Vestuário depois da compra. Ao entrar no nível 21, recuperas as vidas até teres pelo menos três.
