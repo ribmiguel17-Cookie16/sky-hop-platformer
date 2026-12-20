@@ -5,16 +5,16 @@ const ui = Object.fromEntries(['level','score','lives','overlay','message','hint
 const W = 960, H = 480, FLOOR = 410, STEP = 1/120;
 const keys = {left:false,right:false,jump:false};
 let state = 'ready', level = 0, score = 0, lives = 3, world, player, camera = 0, jumpQueued = false, clock = 0;
-const animals = ['dog','cat','bird','dolphin','hamster','banana','star','poop','rat','shooting','glasses','chicken','square','kiwi','crab'];
+const animals = ['dog','cat','bird','dolphin','hamster','banana','star','poop','rat','shooting','glasses','chicken','square','kiwi','crab','apple'];
 const shopPrices={glasses:1000,chicken:900,square:1400,kiwi:1000};
 const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro',kiwi:'Kiwi'};
 let purchases={glasses:false,chicken:false,square:false,kiwi:false}, spentStars=0, resumeAfterShop=false;
 let animal = 'dog', swimCooldown = 0, resumeAfterCloset = false;
 let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false, starUnlocked = false, poopUnlocked = false, ratUnlocked = false, shootingUnlocked = false;
 let noticeTimer, giantTime = 0, digestTime = 0, intestineTime = 0, oceanTime = 0, beachTime = 0, levelTime = 0, bananaTimer = 0, invulnerable = 0;
-let crabUnlocked=false, transitionTime=0, trashTimer=0, trashObjects=[];
+let crabUnlocked=false, appleUnlocked=false, transitionTime=0, trashTimer=0, trashObjects=[];
 let fallingBananas = [], runName = '', runId = '', menuResume = false;
-const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago','Sanita','Cano','Lata no oceano','Praia','Colina de lixo','Estrada'];
+const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago','Sanita','Cano','Lata no oceano','Praia','Colina de lixo','Estrada','Dentro da maçã'];
 const layouts = [
   {width:3400,gaps:[[690,805],[1480,1600],[2350,2470]], ledges:[[340,325,145],[520,270,120],[910,315,155],[1150,265,150],[1340,330,105],[1710,320,150],[1950,265,150],[2180,320,125],[2580,320,160],[2820,270,150],[3060,325,130]]},
   {width:3900,gaps:[[580,700],[1210,1350],[1980,2120],[2780,2920],[3350,3480]], ledges:[[300,320,130],[460,265,100],[790,325,145],[1010,270,150],[1390,320,155],[1650,265,145],[1840,325,100],[2220,320,160],[2470,260,150],[2650,325,100],[3000,320,150],[3170,270,120],[3560,320,150]]},
@@ -27,7 +27,8 @@ const layouts = [
   {width:3400,gaps:[[560,710],[1130,1290],[1730,1890],[2330,2490],[2850,3000]],ledges:[[240,320,110],[410,265,95],[750,320,115],[960,270,100],[1320,320,115],[1530,265,100],[1920,320,110],[2150,265,105],[2520,320,115],[2730,270,100],[3030,320,115],[3230,270,100]]},
   {width:4000,gaps:[[680,810],[1450,1590],[2300,2440],[3120,3270]],ledges:[[250,325,145],[460,270,145],[850,320,150],[1080,265,150],[1290,330,110],[1630,320,145],[1870,265,150],[2100,320,110],[2490,320,145],[2730,270,150],[2960,325,110],[3320,320,145],[3560,270,150],[3760,325,120]]},
   {width:3400,gaps:[],ledges:[]},
-  {width:4100,gaps:[[900,1020],[2080,2210],[3210,3340]],ledges:[[280,325,145],[520,270,140],[1090,325,150],[1340,270,145],[1610,320,145],[2290,325,150],[2550,270,145],[2820,320,150],[3420,325,150],[3680,270,145]]}
+  {width:4100,gaps:[[900,1020],[2080,2210],[3210,3340]],ledges:[[280,325,145],[520,270,140],[1090,325,150],[1340,270,145],[1610,320,145],[2290,325,150],[2550,270,145],[2820,320,150],[3420,325,150],[3680,270,145]]},
+  {width:4000,gaps:[[760,880],[1510,1650],[2390,2530],[3180,3310]],ledges:[[260,325,145],[480,270,145],[920,320,145],[1150,265,145],[1350,325,110],[1700,320,150],[1950,265,150],[2160,325,115],[2580,320,150],[2820,265,150],[3020,325,115],[3360,320,150],[3600,270,145],[3800,325,100]]}
 ];
 function rampY(x){return FLOOR-Math.round(Math.max(0,Math.min(1,(x-220)/2800))*145);}
 function build() {
@@ -52,7 +53,8 @@ function build() {
       balls.push({x:bx,home:bx,y:FLOOR-16,range:32,phase:bx*.01});
   }
   const special=level===2 && !dolphinUnlocked ? {x:1810,y:220,taken:false,kind:'dolphin'}
-    :level===6 && !poopUnlocked ? {x:1935,y:223,taken:false,kind:'poop'} : null;
+    :level===6 && !poopUnlocked ? {x:1935,y:223,taken:false,kind:'poop'}
+    :level===12 && !appleUnlocked ? {x:2025,y:233,taken:false,kind:'apple'} : null;
   world = {width:l.width,solids,stars,balls,special,flag:l.width-95};
   resetPlayer();
 }
@@ -71,6 +73,10 @@ function notify(message) {
 function unlockDolphin() {
   dolphinUnlocked=true;animal='dolphin';
   refreshChoices();notify('Golfinho desbloqueado! Já podes jogar com ele.');
+}
+function unlockApple(){
+  appleUnlocked=true;animal='apple';refreshChoices();
+  notify('Maçã desbloqueada! Já podes escolhê-la no Vestuário.');
 }
 function unlockHamster() {
   hamsterUnlocked=true;animal='hamster';
@@ -201,7 +207,7 @@ function update(dt) {
   }
   const special=world.special;
   if(special && !special.taken && Math.abs(p.x+p.w/2-special.x)<32 && Math.abs(p.y+p.h/2-special.y)<34) {
-    special.taken=true;if(special.kind==='poop') unlockPoop(); else unlockDolphin();
+    special.taken=true;if(special.kind==='poop') unlockPoop(); else if(special.kind==='apple') unlockApple(); else unlockDolphin();
   }
   for(const ball of level===5 || level===8 || level===10?[]:world.balls) {
     ball.x=ball.home+Math.sin(clock*(level===11?2.7:1.7)+ball.phase)*(level===11?65:ball.range);
@@ -226,6 +232,7 @@ function update(dt) {
       crabUnlocked=true;animal='crab';lives=Math.max(lives,3);refreshChoices();hud();
       state='bin';transitionTime=0;ui.overlay.hidden=true;
     }
+    else if(level===11){state='apple';transitionTime=0;ui.overlay.hidden=true;}
     else if(level===10){state='road';transitionTime=0;ui.overlay.hidden=true;}
     else if(level===3){unlockHamster();state='giant';giantTime=0;ui.overlay.hidden=true;}
     else if(level===4){state='digest';digestTime=0;ui.overlay.hidden=true;}
@@ -574,7 +581,59 @@ function roadRoom(){
     rect(x,375,5,35,'#52677a');rect(x-9,373,23,4,'#52677a');
   }
 }
+function appleArt(){
+  curve([0,5,-2,0,1,-3,3,-5],'#68472b',3);
+  oval(8,-2,7,3.5,'#5c9e45',-.35);
+  oval(-6,15,10,12,'#b52e35',-.2);oval(6,15,10,12,'#c63c3d',.2);
+  oval(0,20,13,10,'#dc4946');oval(-9,11,3,5,'#f28a77',.35);
+  oval(-4,15,2,2.7,'#402c34');oval(5,15,2,2.7,'#402c34');
+  curve([-4,22,-1,25,3,25,6,21],'#752c34',1.8);
+}
+function wormArt(t){
+  for(let i=0;i<7;i++){
+    const x=-19+i*6,y=25+Math.sin(t*7-i*.8)*3;
+    circle(x,y,6,i%2?'#e78791':'#d96f80');
+  }
+  oval(17,19,8,9,'#ee939b');
+  circle(19,16,2,'#593747');circle(19.5,15.4,.7,'#fff5eb');
+  curve([18,23,20,25,23,23,24,22],'#914958',1.4);
+}
+function appleRoom(){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#e8a56f');g.addColorStop(.55,'#f6d69d');g.addColorStop(1,'#d89459');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=-1;i<9;i++){
+    const x=i*150-(camera*.22%150),y=100+Math.sin(i*2)*30;
+    oval(x,y+100,47,150,'#f7dca799',-.25);
+    curve([x-36,390,x+25,260,x-12,130,x+38,0],'#e9b87988',5);
+    for(let j=0;j<4;j++) oval(x-18+j*13,150+j*48,3,6,'#dba46b',.5);
+  }
+  const core=480-(camera*.13%1100);
+  oval(core,240,66,300,'#e2af73aa',-.12);
+  for(const yy of [135,245]){
+    oval(core-12,yy,13,26,'#744631',-.35);
+    oval(core+17,yy+18,10,22,'#89543a',.35);
+  }
+  for(let i=-1;i<8;i++){
+    const x=i*170-(camera*.36%170);
+    curve([x,405,x+28,362,x+20,345,x+40,325],'#e6b278',4);
+  }
+}
+function appleTransition(){
+  const t=Math.min(1,transitionTime/4.5);
+  rect(0,0,W,H,'#a7d4e4');rect(0,395,W,85,'#596779');
+  for(let i=0;i<12;i++) rect(i*90-15,442,44,5,'#eee0a1');
+  const fall=Math.min(1,t/.48),zoom=Math.max(0,(t-.48)/.52);
+  if(zoom<.65){
+    ctx.save();ctx.translate(480,365);drawAnimal(animal,0,-18,1,clock);ctx.restore();
+  }
+  ctx.save();ctx.translate(480,(-120+fall*370));ctx.scale(7+zoom*25,7+zoom*25);
+  appleArt();ctx.restore();
+  if(zoom>.7){ctx.globalAlpha=(zoom-.7)/.3;appleRoom();ctx.globalAlpha=1;}
+  ctx.fillStyle='#28465a';ctx.font='bold 22px system-ui';ctx.textAlign='left';ctx.fillText('Dentro da maçã!',24,35);
+}
 function backdrop() {
+  if(level===12){appleRoom();return;}
   if(level===10){rubbishRoom();return;}
   if(level===11){roadRoom();return;}
   if(level===3){hamsterRoom();return;}
@@ -691,7 +750,11 @@ function curve(points,color,width) {
 function drawAnimal(kind,x,y,face,t) {
   ctx.save();ctx.translate(x,y);ctx.scale(face,1);
   const step=Math.sin(t*12)*1.5;
-  if(kind==='crab'){
+  if(kind==='apple'){
+    curve([-6,26,-6,30,-8,34,-10,35],'#823b37',3);
+    curve([6,26,6,30,8,34,10,35],'#823b37',3);
+    appleArt();
+  } else if(kind==='crab'){
     curve([-7,26,-8,30,-12,33,-15,34],'#b54d36',3);
     curve([7,26,8,30,12,33,15,34],'#b54d36',3);
     ctx.translate(0,4);crab(t);
@@ -925,6 +988,7 @@ function intestineScene() {
   ctx.fillText('Ânus',650,331);ctx.fillText('Sanita',790,462);
 }
 function draw() {
+  if(state==='apple'){appleTransition();return;}
   if(state==='bin' || state==='road'){transitionScene();return;}
   if(state==='giant'){giantScene();return;}
   if(state==='digest'){digestScene();return;}
@@ -936,6 +1000,14 @@ function draw() {
   for(const s of world.solids) {
     if(s.x+s.w<camera || s.x>camera+W) continue;
     const underwater=level===2, stadium=level===1, cage=level===3, mouth=level===4, toilet=level===6, metal=level===7 || level===8 || level===11, sand=level===9;
+    if(level===12){
+      rect(s.x,s.y,s.w,s.h,'#bc794d');rect(s.x,s.y+8,s.w,8,'#dc9c62');
+      rect(s.x,s.y,s.w,8,'#f3c985');rect(s.x,s.y,s.w,3,'#ffe0a2');
+      for(let x=Math.max(s.x,Math.floor(camera/28)*28);x<s.x+s.w && x<camera+W;x+=28){
+        oval(x+7,s.y+24,6,3,'#d7985d',.25);oval(x+19,s.y+39,4,3,'#a96543');
+      }
+      continue;
+    }
     if(level===10){
       rect(s.x,s.y,s.w,s.h,'#677765');rect(s.x,s.y,s.w,5,'#9aa48a');
       for(let x=s.x+8;x<s.x+s.w;x+=19){
@@ -983,7 +1055,7 @@ function draw() {
     starShape(s.x,y+2,21,brown?'#573923':'#647482');starShape(s.x,y,19,brown?'#b47a45':'#f8f8f5');
     starShape(s.x,y,11,brown?'#80502d':'#b4bcc4');
     ctx.fillStyle='#ffffff';ctx.font='bold 12px system-ui';ctx.textAlign='center';
-    ctx.fillText(brown?'Cócó':'Golfinho',s.x,y-29);
+    ctx.fillText(s.kind==='apple'?'Maçã':brown?'Cócó':'Golfinho',s.x,y-29);
   }
   const flagY=level===10?rampY(world.flag):FLOOR;
   rect(world.flag,flagY-105,5,105,'#35445c');
@@ -992,6 +1064,7 @@ function draw() {
     if(level===7) drawAnimal('rat',ball.x,FLOOR-36,Math.cos(clock*1.7+ball.phase)>0?1:-1,clock);
     else if(level===9) {ctx.save();ctx.translate(ball.x,FLOOR-36);crab(clock);ctx.restore();}
     else if(level===11){ctx.save();ctx.translate(ball.x,FLOOR-36);carArt(clock);ctx.restore();}
+    else if(level===12){ctx.save();ctx.translate(ball.x,FLOOR-36);if(Math.cos(clock*1.7+ball.phase)<0)ctx.scale(-1,1);wormArt(clock);ctx.restore();}
     else football(ball);
   }
   if(level===10) for(const o of trashObjects){
@@ -1054,7 +1127,7 @@ function showMenu(view) {
 }
 function startNewRun(name) {
   runId=newId();runName=name;level=0;score=0;lives=3;
-  dolphinUnlocked=hamsterUnlocked=bananaUnlocked=starUnlocked=poopUnlocked=ratUnlocked=shootingUnlocked=crabUnlocked=false;animal='dog';
+  dolphinUnlocked=hamsterUnlocked=bananaUnlocked=starUnlocked=poopUnlocked=ratUnlocked=shootingUnlocked=crabUnlocked=appleUnlocked=false;animal='dog';
   purchases={glasses:false,chicken:false,square:false,kiwi:false};spentStars=0;
   resetLevelExtras();build();clearKeys();refreshChoices();
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();updateRunLabel();
@@ -1062,7 +1135,7 @@ function startNewRun(name) {
 function snapshot() {
   return {
     version:1,id:runId,name:runName,updated:Date.now(),level,score,lives,animal,spentStars,purchases:{...purchases},
-    unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked,star:starUnlocked,poop:poopUnlocked,rat:ratUnlocked,shooting:shootingUnlocked,crab:crabUnlocked},
+    unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked,star:starUnlocked,poop:poopUnlocked,rat:ratUnlocked,shooting:shootingUnlocked,crab:crabUnlocked,apple:appleUnlocked},
     state:state==='paused'?'playing':state,player:{...player},camera,clock,
     stars:world.stars.map(s=>s.taken),balls:world.balls.map(b=>b.x),
     special:world.special?{...world.special}:null,
@@ -1083,7 +1156,7 @@ function saveRun(name) {
 }
 function loadRun(data) {
   if(!data || data.version!==1 || !Number.isInteger(data.level) || !layouts[data.level] ||
-    !data.player || !Array.isArray(data.stars) || !['playing','next','giant','digest','intestine','ocean','beach','bin','road','over','won'].includes(data.state)) {
+    !data.player || !Array.isArray(data.stars) || !['playing','next','giant','digest','intestine','ocean','beach','bin','road','apple','over','won'].includes(data.state)) {
     saveStatus.textContent='Este jogo guardado não pode ser aberto.';return;
   }
   runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
@@ -1097,8 +1170,9 @@ function loadRun(data) {
   ratUnlocked=!!data.unlocks?.rat;
   shootingUnlocked=!!data.unlocks?.shooting || score>=1000;
   crabUnlocked=!!data.unlocks?.crab || level>9;
+  appleUnlocked=!!data.unlocks?.apple;
   animal=animals.includes(data.animal)?data.animal:'dog';
-  if((animal==='dolphin'&&!dolphinUnlocked)||(animal==='hamster'&&!hamsterUnlocked)||(animal==='banana'&&!bananaUnlocked)||(animal==='star'&&!starUnlocked)||(animal==='poop'&&!poopUnlocked)||(animal==='rat'&&!ratUnlocked)||(animal==='shooting'&&!shootingUnlocked)||(animal==='crab'&&!crabUnlocked)) animal='dog';
+  if((animal==='dolphin'&&!dolphinUnlocked)||(animal==='hamster'&&!hamsterUnlocked)||(animal==='banana'&&!bananaUnlocked)||(animal==='star'&&!starUnlocked)||(animal==='poop'&&!poopUnlocked)||(animal==='rat'&&!ratUnlocked)||(animal==='shooting'&&!shootingUnlocked)||(animal==='crab'&&!crabUnlocked)||(animal==='apple'&&!appleUnlocked)) animal='dog';
   if(Object.hasOwn(shopPrices,animal) && !purchases[animal]) animal='dog';
   build();player={...data.player};camera=data.camera;clock=data.clock;
   world.stars.forEach((s,i)=>s.taken=!!data.stars[i]);
@@ -1116,6 +1190,7 @@ function loadRun(data) {
   if(state==='won' && level===9){
     crabUnlocked=true;animal='crab';lives=Math.max(3,lives);state='bin';transitionTime=0;refreshChoices();hud();
   }
+  if(state==='won' && level===11){state='apple';transitionTime=0;}
   if(state==='next'||state==='over'||state==='won') {
     const o=data.overlay||{};overlay(o.title||'Partida',o.hint||'',o.button||'Continuar');
   } else ui.overlay.hidden=true;
@@ -1215,6 +1290,11 @@ function refreshChoices() {
       button.querySelector('span').textContent=crabUnlocked?'Caranguejo':'Caranguejo · nível 10';
       button.title=crabUnlocked?'Caranguejo':'Termina o nível 10';
     }
+    if(kind==='apple'){
+      button.disabled=!appleUnlocked;
+      button.querySelector('span').textContent=appleUnlocked?'Maçã':'Maçã · estrela do nível 13';
+      button.title=appleUnlocked?'Maçã':'Apanha a estrela especial no nível 13';
+    }
     if(kind==='shooting') {
       button.disabled=!shootingUnlocked;
       button.querySelector('span').textContent=shootingUnlocked?'Estrela cadente':'Estrela cadente · 1000';
@@ -1288,11 +1368,12 @@ let last=0,acc=0;
 function frame(t) {
   if(!last) last=t;
   const elapsed=Math.min(.05,(t-last)/1000);last=t;clock+=elapsed;
-  if((state==='bin' || state==='road') && !document.getElementById('save-dialog').open){
+  if((state==='bin' || state==='road' || state==='apple') && !document.getElementById('save-dialog').open){
     transitionTime+=elapsed;
     if(transitionTime>=4.5){
-      const toRoad=state==='road';state='next';
-      if(toRoad) overlay('Nível 12 · Estrada','Desvia-te dos carros.','Entrar na estrada');
+      const toRoad=state==='road',toApple=state==='apple';state='next';
+      if(toApple) overlay('Nível 13 · Dentro da maçã','Evita as minhocas e apanha a estrela da maçã.','Entrar na maçã');
+      else if(toRoad) overlay('Nível 12 · Estrada','Desvia-te dos carros.','Entrar na estrada');
       else overlay('Nível 11 · Colina de lixo','Sobe a rampa e evita o lixo que rola.','Subir a colina');
     }
   }

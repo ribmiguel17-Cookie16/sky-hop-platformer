@@ -56,3 +56,5 @@ O Kiwi custa 1000 estrelas. Depois da compra, pode ser escolhido no Vestuário d
 Depois do nível 10, desbloqueias o caranguejo e recuperas as vidas perdidas. Uma pessoa coloca-te no caixote do lixo para entrares no nível 11.
 
 No nível 11, sobe a colina de lixo. Salta por cima dos objetos que caem e rolam pela rampa para evitar voltar ao início. No fim, o caixote cai e a personagem rebola para a estrada do nível 12, onde os carros são os obstáculos.
+
+No fim do nível 12, uma maçã cai sobre a personagem e leva-a para o nível 13. Dentro da maçã, evita as minhocas e apanha a estrela especial para desbloquear a personagem maçã.
