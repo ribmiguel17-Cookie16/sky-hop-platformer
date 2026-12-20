@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 24</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 17 e troca estrelas por personagens na Loja.</p></header>
-    <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><span id="current-game">Sem partida</span></nav>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 25</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 17 e troca estrelas por personagens na Loja.</p></header>
+    <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><button id="gift-house">Casa dos Presentes</button><span id="current-game">Sem partida</span></nav>
     <section id="game" class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
       <div class="stage">
@@ -51,12 +51,26 @@
       <button class="choice" data-animal="chicken" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Galinha amarela · Loja</span></button>
       <button class="choice" data-animal="square" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Quadro · Loja</span></button>
       <button class="choice" data-animal="prisoner" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Prisioneiro 0936 · nível 15</span></button>
+      <button class="choice" data-animal="worm" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Minhoca · Presentes</span></button>
+      <button class="choice" data-animal="football" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Bola de Futebol · Presentes</span></button>
+      <button class="choice" data-animal="redcar" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Carro Vermelho · Presentes</span></button>
+      <button class="choice" data-animal="policecar" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Carro da Polícia · Presentes</span></button>
+      <button class="choice" data-animal="officer" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Polícia · Presentes</span></button>
+      <button class="choice" data-animal="santa" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Pai Natal · Presentes</span></button>
+      <button class="choice" data-animal="lion" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Leão · Presentes</span></button>
       <button class="choice" data-animal="bandit" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Bandido de Rua · nível 17</span></button>
       <button class="choice" data-animal="book" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro · Loja</span></button>
       <button class="choice" data-animal="apple" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Maçã · estrela do nível 13</span></button>
       <button class="choice" data-animal="crab" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Caranguejo · nível 10</span></button>
       <button class="choice" data-animal="kiwi" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Kiwi · Loja</span></button>
     </div>
+  </dialog>
+  <dialog id="gift-dialog" aria-labelledby="gift-title">
+    <div class="closet-head"><div><div class="eyebrow">PRESENTES DE NATAL</div><h2 id="gift-title">Casa dos Presentes</h2></div><button id="close-gifts" aria-label="Fechar presentes">✕</button></div>
+    <p>Abre um presente a cada 30 minutos. No dia 25 de dezembro, os presentes restantes passam para a Loja.</p>
+    <p id="gift-countdown"></p>
+    <div id="gift-items" class="gift-items"></div>
+    <p id="gift-status" role="status" aria-live="polite"></p>
   </dialog>
   <dialog id="shop-dialog" aria-labelledby="shop-title">
     <div class="closet-head"><div><div class="eyebrow">PERSONAGENS</div><h2 id="shop-title">Loja</h2></div><button id="close-shop" aria-label="Fechar loja">✕</button></div>
@@ -67,6 +81,13 @@
       <button class="choice shop-item" data-shop="chicken"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Galinha amarela</span><strong>900 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="square"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Quadro</span><strong>1400 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="kiwi"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Kiwi</span><strong>1000 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="worm" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Minhoca</span><strong>1000 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="football" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Bola de Futebol</span><strong>1000 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="redcar" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Carro Vermelho</span><strong>1000 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="policecar" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Carro da Polícia</span><strong>1000 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="officer" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Polícia</span><strong>1000 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="santa" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Pai Natal</span><strong>1600 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="lion" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Leão</span><strong>1000 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="book"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro</span><strong>700 estrelas</strong><small>Comprar</small></button>
     </div>
     <p id="shop-status" role="status" aria-live="polite"></p>
@@ -83,7 +104,8 @@
     <div id="save-list" hidden></div>
     <p id="save-status" role="status" aria-live="polite"></p>
   </dialog>
-  <script src="audio.js?v=24"></script>
-  <script src="game.js?v=24"></script>
+  <script src="audio.js?v=25"></script>
+  <script src="gifts.js?v=25"></script>
+  <script src="game.js?v=25"></script>
 </body>
 </html>

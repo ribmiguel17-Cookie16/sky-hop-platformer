@@ -5,9 +5,11 @@ const ui = Object.fromEntries(['level','score','lives','overlay','message','hint
 const W = 960, H = 480, FLOOR = 410, STEP = 1/120;
 const keys = {left:false,right:false,jump:false};
 let state = 'ready', level = 0, score = 0, lives = 3, world, player, camera = 0, jumpQueued = false, clock = 0;
-const animals = ['dog','cat','bird','dolphin','hamster','banana','star','poop','rat','shooting','glasses','chicken','square','kiwi','crab','apple','prisoner','bandit','book'];
-const shopPrices={glasses:1000,chicken:900,square:1400,kiwi:1000,book:700};
-const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro',kiwi:'Kiwi',book:'Livro'};
+const animals = ['dog','cat','bird','dolphin','hamster','banana','star','poop','rat','shooting','glasses','chicken','square','kiwi','crab','apple','prisoner','bandit','book',...giftEvent.keys];
+const shopPrices={glasses:1000,chicken:900,square:1400,kiwi:1000,book:700,
+  ...Object.fromEntries(giftEvent.keys.map(k=>[k,k==='santa'?1600:1000]))};
+const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro',kiwi:'Kiwi',book:'Livro',...giftEvent.names};
+function ownsShop(kind){return giftEvent.keys.includes(kind)?giftEvent.owns(kind):!!purchases[kind];}
 let purchases={glasses:false,chicken:false,square:false,kiwi:false,book:false}, spentStars=0, resumeAfterShop=false;
 let animal = 'dog', swimCooldown = 0, resumeAfterCloset = false;
 let dolphinUnlocked = false, hamsterUnlocked = false, bananaUnlocked = false, starUnlocked = false, poopUnlocked = false, ratUnlocked = false, shootingUnlocked = false;
@@ -1131,10 +1133,38 @@ function curve(points,color,width) {
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();
   ctx.moveTo(points[0],points[1]);ctx.bezierCurveTo(...points.slice(2));ctx.stroke();
 }
+function santaArt(t){
+  const step=Math.sin(t*12)*2;
+  curve([-5,25,-5,29,-7,32+step,-9,35+step],'#a52e38',6);
+  curve([5,25,5,29,7,32-step,9,35-step],'#a52e38',6);
+  oval(-9,35+step,5,2,'#303643');oval(9,35-step,5,2,'#303643');
+  oval(0,20,11,10,'#c73541');rect(-10,22,20,3,'#493541');rect(-2,22,4,3,'#e6be65');
+  curve([-9,16,-12,19,-13,22,-12,25],'#c73541',5);
+  curve([9,16,12,19,13,22,12,25],'#c73541',5);
+  oval(-12,25,3,3,'#f1e9d8');oval(12,25,3,3,'#f1e9d8');
+  oval(0,9,9,9,'#dda17c');oval(0,15,8,7,'#eee8df');
+  circle(-3,7,1.3,'#49323a');circle(3,7,1.3,'#49323a');
+  polygon([[-9,2],[-5,-6],[5,-5],[11,1]],'#c73541');
+  rect(-9,1,18,4,'#f2eadc');circle(10,0,3,'#f2eadc');
+}
 function drawAnimal(kind,x,y,face,t) {
   ctx.save();ctx.translate(x,y);ctx.scale(face,1);
   const step=Math.sin(t*12)*1.5;
-  if(kind==='bandit'){
+  if(kind==='worm'){
+    ctx.translate(0,-5);wormArt(t);
+  } else if(kind==='football'){
+    football({x:0,y:20,phase:0});
+  } else if(kind==='redcar'){
+    carArt(t);
+  } else if(kind==='policecar'){
+    ctx.translate(0,14);ctx.scale(.48,.48);policeCar(0,0,t);
+  } else if(kind==='officer'){
+    officerArt(0,0,1,t);
+  } else if(kind==='santa'){
+    santaArt(t);
+  } else if(kind==='lion'){
+    lionArt(0,13,.27,t);
+  } else if(kind==='bandit'){
     banditArt(t);
   } else if(kind==='book'){
     bookArt(t);
@@ -1594,7 +1624,7 @@ function loadRun(data) {
   banditUnlocked=!!data.unlocks?.bandit;
   animal=animals.includes(data.animal)?data.animal:'dog';
   if((animal==='dolphin'&&!dolphinUnlocked)||(animal==='hamster'&&!hamsterUnlocked)||(animal==='banana'&&!bananaUnlocked)||(animal==='star'&&!starUnlocked)||(animal==='poop'&&!poopUnlocked)||(animal==='rat'&&!ratUnlocked)||(animal==='shooting'&&!shootingUnlocked)||(animal==='crab'&&!crabUnlocked)||(animal==='apple'&&!appleUnlocked)||(animal==='prisoner'&&!prisonerUnlocked)||(animal==='bandit'&&!banditUnlocked)) animal='dog';
-  if(Object.hasOwn(shopPrices,animal) && !purchases[animal]) animal='dog';
+  if(Object.hasOwn(shopPrices,animal) && !ownsShop(animal)) animal='dog';
   build();player={...data.player};camera=data.camera;clock=data.clock;
   world.stars.forEach((s,i)=>s.taken=!!data.stars[i]);
   world.balls.forEach((b,i)=>{if(Number.isFinite(data.balls?.[i])) b.x=data.balls[i];});
@@ -1737,9 +1767,10 @@ function refreshChoices() {
       button.title=shootingUnlocked?'Estrela cadente':'Recolhe 1000 estrelas';
     }
     if(Object.hasOwn(shopPrices,kind)) {
-      button.disabled=!purchases[kind];
-      button.querySelector('span').textContent=shopNames[kind]+(purchases[kind]?'':' · Loja');
-      button.title=purchases[kind]?shopNames[kind]:'Compra na Loja';
+      const owned=ownsShop(kind),gift=giftEvent.keys.includes(kind);
+      button.disabled=!owned;
+      button.querySelector('span').textContent=shopNames[kind]+(owned?'':gift && giftEvent.houseOpen()?' · Presentes':' · Loja');
+      button.title=owned?shopNames[kind]:gift && giftEvent.houseOpen()?'Casa dos Presentes':'Compra na Loja';
     }
     const preview=button.querySelector('canvas'), original=ctx;
     ctx=preview.getContext('2d');
@@ -1768,7 +1799,8 @@ const shopButtons=[...document.querySelectorAll('[data-shop]')];
 function refreshShop() {
   document.getElementById('shop-balance').textContent='Disponíveis: '+balance()+' estrelas · Total recolhido: '+score;
   for(const button of shopButtons) {
-    const kind=button.dataset.shop, owned=purchases[kind];
+    const kind=button.dataset.shop, owned=ownsShop(kind);
+    button.hidden=giftEvent.keys.includes(kind) && giftEvent.houseOpen();
     button.disabled=!runId || (!owned && balance()<shopPrices[kind]);
     button.querySelector('small').textContent=owned?'Selecionar':balance()<shopPrices[kind]?'Faltam '+(shopPrices[kind]-balance()):'Comprar';
     const preview=button.querySelector('canvas'), original=ctx;
@@ -1791,14 +1823,80 @@ shopDialog.addEventListener('close',()=>{
 for(const button of shopButtons) button.addEventListener('click',()=>{
   const kind=button.dataset.shop;
   if(!runId || !Object.hasOwn(shopPrices,kind)) return;
-  if(purchases[kind]) {
+  if(ownsShop(kind)) {
     animal=kind;refreshChoices();shopDialog.close();return;
   }
+  if(giftEvent.keys.includes(kind) && giftEvent.houseOpen()) return;
   if(balance()<shopPrices[kind]) return;
-  spentStars+=shopPrices[kind];purchases[kind]=true;
+  if(giftEvent.keys.includes(kind)){
+    if(!giftEvent.buy(kind)) return;
+  }else purchases[kind]=true;
+  spentStars+=shopPrices[kind];
   refreshChoices();hud();refreshShop();
   document.getElementById('shop-status').textContent=shopNames[kind]+' comprado! Carrega em Selecionar para jogar com a personagem.';
 });
+const giftDialog=document.getElementById('gift-dialog');
+const giftHouseButton=document.getElementById('gift-house');
+const giftItems=document.getElementById('gift-items');
+let resumeAfterGifts=false, houseWasOpen=giftEvent.houseOpen();
+const giftRows=giftEvent.keys.map((kind,index)=>{
+  const button=document.createElement('button');button.type='button';button.className='choice gift-item';
+  const preview=document.createElement('canvas');preview.width=120;preview.height=90;preview.setAttribute('aria-hidden','true');
+  const label=document.createElement('span'),action=document.createElement('small');
+  button.append(preview,label,action);giftItems.append(button);
+  button.addEventListener('click',()=>{
+    if(!giftEvent.open(kind)) return;
+    gameAudio.star();refreshChoices();refreshShop();renderGiftHouse();
+    document.getElementById('gift-status').textContent=giftEvent.names[kind]+' já está disponível no Vestuário!';
+  });
+  return {kind,index,button,preview,label,action};
+});
+function renderGiftHouse(){
+  const remaining=giftEvent.remaining(),allOwned=giftEvent.keys.every(k=>giftEvent.owns(k));
+  const seconds=Math.ceil(remaining/1000);
+  document.getElementById('gift-countdown').textContent=allOwned?'Já abriste os 7 presentes.'
+    :seconds>0?'Próximo presente em '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+    :'Podes abrir um presente agora.';
+  for(const row of giftRows){
+    const {kind,index,button,preview,label,action}=row,owned=giftEvent.owns(kind);
+    button.disabled=owned || remaining>0 || !giftEvent.houseOpen();
+    label.textContent='Presente '+(index+1)+' · '+giftEvent.names[kind];
+    action.textContent=owned?'Resgatado':'Abrir';
+    const original=ctx;ctx=preview.getContext('2d');ctx.clearRect(0,0,120,90);
+    ctx.save();ctx.translate(60,12);
+    if(owned){ctx.scale(1.7,1.7);drawAnimal(kind,0,0,1,0);}
+    else {
+      rect(-27,22,54,43,['#c44450','#37957d','#496fbc'][index%3]);
+      rect(-30,16,60,12,['#e65b65','#4bb498','#6287d5'][index%3]);
+      rect(-5,16,10,49,'#f1c96b');oval(-10,11,11,6,'#f1c96b',.4);oval(10,11,11,6,'#f1c96b',-.4);
+    }
+    ctx.restore();ctx=original;
+  }
+}
+giftHouseButton.addEventListener('click',()=>{
+  if(!giftEvent.houseOpen()) return;
+  resumeAfterGifts=state==='playing' || state==='dance';
+  if(resumeAfterGifts) pause();
+  document.getElementById('gift-status').textContent='';renderGiftHouse();giftDialog.showModal();
+});
+document.getElementById('close-gifts').addEventListener('click',()=>giftDialog.close());
+giftDialog.addEventListener('close',()=>{
+  if(resumeAfterGifts && state==='paused') begin();
+  resumeAfterGifts=false;
+});
+function syncGiftAvailability(){
+  const open=giftEvent.houseOpen();
+  giftHouseButton.hidden=!open;
+  if(open!==houseWasOpen){
+    houseWasOpen=open;refreshChoices();refreshShop();
+    if(!open && giftDialog.open) giftDialog.close();
+  }
+  if(giftDialog.open) renderGiftHouse();
+}
+window.addEventListener('storage',()=>{
+  refreshChoices();refreshShop();if(giftDialog.open) renderGiftHouse();
+});
+syncGiftAvailability();setInterval(syncGiftAvailability,1000);
 document.querySelectorAll('[data-dance]').forEach(button=>button.addEventListener('click',()=>answerDance(button.dataset.dance)));
 document.querySelectorAll('[data-route]').forEach(button=>button.addEventListener('click',()=>chooseRoute(Number(button.dataset.route))));
 refreshChoices();build();hud();updateRunLabel();syncDanceUI();

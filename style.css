@@ -38,3 +38,12 @@ canvas{image-rendering:auto}.controls{flex-wrap:wrap}#wardrobe{background:#40547
 
 #sound{background:#426b83;border-color:#76a2bb}
 #sound[aria-pressed=false]{background:#354359}
+
+[hidden]{display:none!important}
+#gift-house{background:#9c3448;border-color:#e48a8d}
+#gift-dialog h2{margin:4px 0;font-size:1.8rem}
+#gift-countdown{font-weight:750;color:#a7ead8;margin:12px 0}
+.gift-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gift-item small{color:#a7ead8}
+#gift-status:empty{display:none}
+@media(max-width:480px){.gift-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
