@@ -1839,17 +1839,18 @@ const giftDialog=document.getElementById('gift-dialog');
 const giftHouseButton=document.getElementById('gift-house');
 const giftItems=document.getElementById('gift-items');
 let resumeAfterGifts=false, houseWasOpen=giftEvent.houseOpen();
-const giftRows=giftEvent.keys.map((kind,index)=>{
+const giftRows=giftEvent.keys.map((_,index)=>{
   const button=document.createElement('button');button.type='button';button.className='choice gift-item';
   const preview=document.createElement('canvas');preview.width=120;preview.height=90;preview.setAttribute('aria-hidden','true');
   const label=document.createElement('span'),action=document.createElement('small');
   button.append(preview,label,action);giftItems.append(button);
   button.addEventListener('click',()=>{
-    if(!giftEvent.open(kind)) return;
+    const kind=giftEvent.open(index);
+    if(!kind) return;
     gameAudio.star();refreshChoices();refreshShop();renderGiftHouse();
     document.getElementById('gift-status').textContent=giftEvent.names[kind]+' já está disponível no Vestuário!';
   });
-  return {kind,index,button,preview,label,action};
+  return {index,button,preview,label,action};
 });
 function renderGiftHouse(){
   const remaining=giftEvent.remaining(),allOwned=giftEvent.keys.every(k=>giftEvent.owns(k));
@@ -1858,9 +1859,9 @@ function renderGiftHouse(){
     :seconds>0?'Próximo presente em '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
     :'Podes abrir um presente agora.';
   for(const row of giftRows){
-    const {kind,index,button,preview,label,action}=row,owned=giftEvent.owns(kind);
+    const {index,button,preview,label,action}=row,kind=giftEvent.order()[index],owned=giftEvent.owns(kind);
     button.disabled=owned || remaining>0 || !giftEvent.houseOpen();
-    label.textContent='Presente '+(index+1)+' · '+giftEvent.names[kind];
+    label.textContent='Presente '+(index+1)+(owned?' · '+giftEvent.names[kind]:'');
     action.textContent=owned?'Resgatado':'Abrir';
     const original=ctx;ctx=preview.getContext('2d');ctx.clearRect(0,0,120,90);
     ctx.save();ctx.translate(60,12);

@@ -74,3 +74,5 @@ A praia mostra o mar e a areia em toda a área. No duelo de dança, a personagem
 O jogo tem uma música de aventura original e um som ao recolher estrelas. O botão Som ligado permite desligar a música e os efeitos. O navegador começa a reproduzir áudio depois da primeira interação.
 
 A Casa dos Presentes de Natal está disponível até 24 de dezembro de 2026. Abre um dos sete presentes a cada 30 minutos. No dia 25, o botão desaparece e as personagens ficam na Loja por 1000 estrelas cada, com o Pai Natal a 1600. Os resgates e as compras destas personagens ficam guardados neste navegador e são partilhados entre partidas.
+
+A posição dos presentes fechados é sorteada e fica guardada no navegador. Os presentes já abertos mantêm a posição e mostram a personagem resgatada.
