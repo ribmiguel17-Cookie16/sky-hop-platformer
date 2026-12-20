@@ -24,3 +24,14 @@ canvas{image-rendering:auto}.controls{flex-wrap:wrap}#wardrobe{background:#40547
 #route-options button:hover,#route-options button:focus-visible{background:#418194}
 .shop-items{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:480px){.shop-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#fullscreen{background:#426b83;border-color:#76a2bb}
+#fullscreen[aria-pressed=true]{background:#356e70}
+.game.is-fullscreen{width:100%;height:100%;border:0;border-radius:0;background:#101a2d;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+.game.fullscreen-fallback{position:fixed;inset:0;z-index:1000;width:100vw;height:100dvh}
+.game.is-fullscreen .stage,.game.is-fullscreen .hud,.game.is-fullscreen .controls{width:min(100%,calc((100dvh - 125px) * 2));flex:none}
+.game.is-fullscreen .stage canvas{width:100%;height:auto}
+.game.is-fullscreen .controls{justify-content:center;padding:8px;gap:8px}
+.game.is-fullscreen .controls #pause{margin-left:0}
+.game.is-fullscreen .hud{padding:8px 12px}
+@media(max-height:500px){.game.is-fullscreen .stage,.game.is-fullscreen .hud,.game.is-fullscreen .controls{width:min(100%,calc((100dvh - 85px) * 2))}.game.is-fullscreen .controls button{padding:5px 9px}}

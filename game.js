@@ -168,6 +168,39 @@ document.querySelectorAll('[data-key]').forEach(btn=>{
   for (const event of ['pointerup','pointercancel','lostpointercapture']) btn.addEventListener(event,()=>setKey(btn.dataset.key,false));
 });
 ui.start.addEventListener('click',begin);ui.pause.addEventListener('click',pause);
+const gameSurface=document.getElementById('game'),fullscreenButton=document.getElementById('fullscreen');
+let expandedView=false, fallbackView=false;
+function nativeFullscreen(){return document.fullscreenElement || document.webkitFullscreenElement;}
+function setExpandedView(active,fallback=false){
+  expandedView=active;fallbackView=active && fallback;
+  gameSurface.classList.toggle('is-fullscreen',active);
+  gameSurface.classList.toggle('fullscreen-fallback',fallbackView);
+  fullscreenButton.textContent=active?'Sair da tela cheia':'Tela cheia';
+  fullscreenButton.setAttribute('aria-pressed',String(active));
+}
+async function toggleFullscreen(){
+  if(expandedView){
+    if(nativeFullscreen()){
+      try{await (document.exitFullscreen || document.webkitExitFullscreen).call(document);}catch{}
+    }
+    setExpandedView(false);return;
+  }
+  const request=gameSurface.requestFullscreen || gameSurface.webkitRequestFullscreen;
+  if(request){
+    try{await request.call(gameSurface);setExpandedView(true);return;}catch{}
+  }
+  setExpandedView(true,true);
+}
+fullscreenButton.addEventListener('click',toggleFullscreen);
+for(const event of ['fullscreenchange','webkitfullscreenchange']){
+  document.addEventListener(event,()=>{
+    if(nativeFullscreen()===gameSurface) setExpandedView(true);
+    else if(!fallbackView) setExpandedView(false);
+  });
+}
+window.addEventListener('keydown',e=>{
+  if(e.code==='Escape' && fallbackView){e.preventDefault();setExpandedView(false);}
+});
 function update(dt) {
   const p=player;
   if(level===10){
@@ -394,22 +427,23 @@ function canRoom() {
   }
 }
 function beachRoom() {
-  const sky=ctx.createLinearGradient(0,0,0,300);
-  sky.addColorStop(0,'#68bde7');sky.addColorStop(1,'#d7f0e9');
-  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);circle(790,65,35,'#fff0bb');
-  for(let i=-1;i<6;i++){
-    const x=i*220-(camera*.2%220);
-    oval(x,105,24,12,'#ffffffaa');oval(x+22,99,19,17,'#ffffffaa');
-  }
-  rect(0,225,W,140,'#4eafcd');rect(0,225,W,5,'#91dbe3');
+  const sea=ctx.createLinearGradient(0,0,0,285);
+  sea.addColorStop(0,'#287fa9');sea.addColorStop(.7,'#4eafcd');sea.addColorStop(1,'#79c9cb');
+  ctx.fillStyle=sea;ctx.fillRect(0,0,W,H);
+  const sand=ctx.createLinearGradient(0,268,0,H);
+  sand.addColorStop(0,'#d9b37c');sand.addColorStop(.45,'#e5c28a');sand.addColorStop(1,'#cda36c');
+  ctx.fillStyle=sand;ctx.fillRect(0,268,W,H-268);
   for(let i=-1;i<12;i++){
-    const x=i*110-(camera*.35%110),y=248+(i+12)%4*24;
-    curve([x,y,x+12,y-4,x+25,y+4,x+42,y],'#a0e0e5',2);
+    const x=i*110-(camera*.35%110),y=24+(i+12)%5*46;
+    curve([x,y,x+12,y-4,x+25,y+4,x+42,y],'#8bcbd5',2);
   }
-  oval(480,380,700,60,'#e5c28a');
+  for(let i=-1;i<12;i++){
+    const x=i*100-(camera*.4%100);
+    curve([x,268,x+25,260,x+60,277,x+100,268],'#a0d4c7',6);
+  }
   for(let i=-1;i<12;i++){
     const x=i*105-(camera*.45%105);
-    oval(x,386+Math.sin(i)*8,5,2,'#b9996b');
+    oval(x,310+((i+12)%4)*24,5,2,'#b9996b');
   }
 }
 function crab(t) {
@@ -427,8 +461,7 @@ function crab(t) {
 }
 function beachScene() {
   const t=Math.min(1,beachTime/5.5);
-  rect(0,0,W,H,'#a8def1');rect(0,260,W,220,'#e5c28a');
-  rect(0,210,W,55,'#58b4d2');circle(810,65,34,'#fff0bb');
+  beachRoom();
   // The child lifts the can and tosses it into the bin.
   const cx=460, lift=Math.min(1,t/.42);
   oval(cx,421,48,8,'#ae906b66');
@@ -788,15 +821,18 @@ function sidewalkScene(){
   rect(0,410,W,70,'#596779');
   for(let x=0;x<W;x+=100) rect(x,448,48,4,'#eee0a1');
 }
-function lionArt(x,y,scale,t){
+function lionArt(x,y,scale,t,pose=null){
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
   const sway=Math.sin(t*5)*5;
   curve([35,55,70,53,64,27,79,25],'#ad7438',7);oval(79,24,7,10,'#985020');
   oval(0,79,54,9,'#66757566');
-  oval(-25,63,13,21,'#c98836');oval(25,63,13,21,'#c98836');
-  oval(-27,79+sway,19,8,'#e5ac59');oval(27,79-sway,19,8,'#e5ac59');
+  const kick=pose?pose.kick:0,side=pose?pose.side:0,reach=pose?pose.reach:0;
+  oval(-25,63,13,21,'#c98836',-kick*side*.3);oval(25,63,13,21,'#c98836',kick*side*.3);
+  oval(-27+sway*.3-kick*(side<0?13:0),79+sway-kick*7,19,8,'#e5ac59');
+  oval(27-sway*.3+kick*(side>0?13:0),79-sway-kick*7,19,8,'#e5ac59');
   oval(0,40,39,34,'#d99542');oval(0,43,23,25,'#f1c778');
-  oval(-42,39+sway,10,23,'#d99542',-.5);oval(42,39-sway,10,23,'#d99542',.5);
+  oval(-42-reach*12,39+sway-reach*21,10,23,'#d99542',-.5-reach);
+  oval(42+reach*12,39-sway-reach*21,10,23,'#d99542',.5+reach);
   for(let i=0;i<16;i++){
     const a=i*Math.PI/8;oval(Math.cos(a)*37,Math.sin(a)*36-3,13,15,i%2?'#a95f27':'#ba7130',a);
   }
@@ -842,13 +878,27 @@ function policeArt(){
     circle(x+5,309,2,'#40352f');
   }
 }
+function danceMotion(){
+  const beat=dance.feedback>0 && dance.last==='✓'
+    ? Math.sin(Math.PI*(1-Math.max(0,dance.feedback)/.55))
+    : .22*(1+Math.sin(clock*6))/2;
+  const side=dance.direction==='left'?-1:dance.direction==='right'?1:0;
+  const up=dance.direction==='up',down=dance.direction==='down';
+  return {
+    x:side*25*beat,y:up?-27*beat:down?7*beat:0,
+    tilt:side*.25*beat, squash:down?1-.19*beat:1,
+    side,kick:beat*(side?1:.35),reach:up?beat:side?beat*.65:0
+  };
+}
 function danceScene(){
   sidewalkScene();
-  const t=clock*3;
-  ctx.save();ctx.translate(565,320+Math.sin(t)*3);lionArt(0,0,1.55,t);ctx.restore();
+  const t=clock*3, move=danceMotion();
+  ctx.save();ctx.translate(565+move.x*1.4,400+move.y);ctx.rotate(move.tilt);
+  ctx.scale(1,move.squash);ctx.translate(0,-123);
+  lionArt(0,0,1.55,t,move);ctx.restore();
   if(state==='dance' || state==='paused' || state==='danceLost' || state==='won'){
-    ctx.save();ctx.translate(290,365+Math.sin(t*2)*4);ctx.rotate(Math.sin(t*2)*.12);
-    drawAnimal(animal,0,-18,1,clock*2);ctx.restore();
+    ctx.save();ctx.translate(290+move.x,405+move.y);ctx.rotate(move.tilt);
+    ctx.scale(1.7,1.7*move.squash);drawAnimal(animal,0,-36,1,clock*2);ctx.restore();
   }
   if(dance.hits>=9){
     const arrival=Math.min(1,dance.policeTime/1.1),cx=1040-arrival*305;

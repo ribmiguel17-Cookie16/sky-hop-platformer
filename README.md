@@ -68,3 +68,5 @@ No nível 15, as celas vão de Sela 0001 a Sela 0015. O único leão está na Se
 Depois do nível 15, escolhe o esgoto (nível 16, parte 1) com ratos ou a porta da polícia (nível 16, parte 2) com carros da polícia num corredor. Ambos os caminhos chegam ao passeio do nível 17. Evita as pessoas grandes de camisola branca e calças pretas e apanha a estrela para desbloquear o Bandido de Rua.
 
 O Livro vermelho com cara e pernas custa 700 estrelas na Loja.
+
+A praia mostra o mar e a areia em toda a área. No duelo de dança, a personagem e o leão movem-se conforme as setas. O botão Tela cheia aumenta a área do jogo e permite voltar à vista normal.
