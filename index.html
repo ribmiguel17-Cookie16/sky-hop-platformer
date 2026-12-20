@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 26</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 17 e troca estrelas por personagens na Loja.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 27</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 19 e troca estrelas por personagens na Loja.</p></header>
     <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><button id="gift-house">Casa dos Presentes</button><span id="current-game">Sem partida</span></nav>
     <section id="game" class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
@@ -29,7 +29,7 @@
         <div id="overlay" class="overlay"><div class="card"><h2 id="message">Pet's Hobby</h2><p id="hint">Evita as bolas e chega à bandeira.</p><button id="start">Começar</button><div id="route-options" hidden><button type="button" data-route="15">Ir para o esgoto · Parte 1</button><button type="button" data-route="16">Porta da polícia · Parte 2</button></div></div></div>
         <div id="notice" role="status" aria-live="polite"></div>
       </div>
-      <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="pause">Pausa</button><button id="wardrobe">Vestuário</button><button id="shop">Loja</button><button id="fullscreen" aria-pressed="false">Tela cheia</button><button id="sound" aria-pressed="true">Som ligado</button></div>
+      <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="court-shoot" hidden>Atirar</button><button id="pause">Pausa</button><button id="wardrobe">Vestuário</button><button id="shop">Loja</button><button id="fullscreen" aria-pressed="false">Tela cheia</button><button id="sound" aria-pressed="true">Som ligado</button></div>
     </section>
     <footer>Teclado · ← → ou A D para mover · Espaço / W / ↑ para saltar · P para pausar. No fundo do mar, mantém o salto para nadar.</footer>
   </main>
@@ -58,6 +58,8 @@
       <button class="choice" data-animal="officer" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Polícia · Presentes</span></button>
       <button class="choice" data-animal="santa" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Pai Natal · Presentes</span></button>
       <button class="choice" data-animal="lion" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Leão · Presentes</span></button>
+      <button class="choice" data-animal="basketball" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Bola de Basquetebol · Loja</span></button>
+      <button class="choice" data-animal="basketPlayer" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Jogador de Basquetebol · Loja</span></button>
       <button class="choice" data-animal="bandit" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Bandido de Rua · nível 17</span></button>
       <button class="choice" data-animal="book" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro · Loja</span></button>
       <button class="choice" data-animal="apple" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Maçã · estrela do nível 13</span></button>
@@ -88,6 +90,8 @@
       <button class="choice shop-item" data-shop="officer" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Polícia</span><strong>1000 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="santa" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Pai Natal</span><strong>1600 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="lion" hidden><canvas width="120" height="90" aria-hidden="true"></canvas><span>Leão</span><strong>1000 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="basketball"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Bola de Basquetebol</span><strong>1000 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="basketPlayer"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Jogador de Basquetebol</span><strong>1500 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="book"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro</span><strong>700 estrelas</strong><small>Comprar</small></button>
     </div>
     <p id="shop-status" role="status" aria-live="polite"></p>
@@ -104,8 +108,8 @@
     <div id="save-list" hidden></div>
     <p id="save-status" role="status" aria-live="polite"></p>
   </dialog>
-  <script src="audio.js?v=26"></script>
-  <script src="gifts.js?v=26"></script>
-  <script src="game.js?v=26"></script>
+  <script src="audio.js?v=27"></script>
+  <script src="gifts.js?v=27"></script>
+  <script src="game.js?v=27"></script>
 </body>
 </html>

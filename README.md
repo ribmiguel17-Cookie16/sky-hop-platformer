@@ -76,3 +76,7 @@ O jogo tem uma música de aventura original e um som ao recolher estrelas. O bot
 A Casa dos Presentes de Natal está disponível até 24 de dezembro de 2026. Abre um dos sete presentes a cada 30 minutos. No dia 25, o botão desaparece e as personagens ficam na Loja por 1000 estrelas cada, com o Pai Natal a 1600. Os resgates e as compras destas personagens ficam guardados neste navegador e são partilhados entre partidas.
 
 A posição dos presentes fechados é sorteada e fica guardada no navegador. Os presentes já abertos mantêm a posição e mostram a personagem resgatada.
+
+No nível 18, atravessa o estádio coberto de basquetebol e evita as bolas. Depois cais da bancada para o campo do nível 19. Salta com ↑ ou o botão Saltar e lança com Espaço ou Atirar. O jogador adversário tenta bloquear. Acerta 10 cestos antes de falhares 10 para vencer.
+
+Na Loja, a Bola de Basquetebol custa 1000 estrelas e o Jogador de Basquetebol custa 1500.

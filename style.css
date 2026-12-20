@@ -47,3 +47,5 @@ canvas{image-rendering:auto}.controls{flex-wrap:wrap}#wardrobe{background:#40547
 .gift-item small{color:#a7ead8}
 #gift-status:empty{display:none}
 @media(max-width:480px){.gift-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#court-shoot{background:#e8a447;color:#362411;border-color:#f5c779}
