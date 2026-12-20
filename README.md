@@ -52,3 +52,7 @@ Os gráficos são desenhados pelo próprio jogo. Não há recursos externos.
 ## Loja
 
 O Kiwi custa 1000 estrelas. Depois da compra, pode ser escolhido no Vestuário da mesma partida.
+
+Depois do nível 10, desbloqueias o caranguejo e recuperas as vidas perdidas. Uma pessoa coloca-te no caixote do lixo para entrares no nível 11.
+
+No nível 11, sobe a colina de lixo. Salta por cima dos objetos que caem e rolam pela rampa para evitar voltar ao início. No fim, o caixote cai e a personagem rebola para a estrada do nível 12, onde os carros são os obstáculos.
