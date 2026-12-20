@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 21</div><h1>Pet's Hobby</h1><p>Explora quinze níveis e troca estrelas por personagens na Loja.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 22</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 17 e troca estrelas por personagens na Loja.</p></header>
     <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><span id="current-game">Sem partida</span></nav>
     <section class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
@@ -26,7 +26,7 @@
             <button type="button" data-dance="right" aria-label="Dançar para a direita">→</button>
           </div>
         </div>
-        <div id="overlay" class="overlay"><div class="card"><h2 id="message">Pet's Hobby</h2><p id="hint">Evita as bolas e chega à bandeira.</p><button id="start">Começar</button></div></div>
+        <div id="overlay" class="overlay"><div class="card"><h2 id="message">Pet's Hobby</h2><p id="hint">Evita as bolas e chega à bandeira.</p><button id="start">Começar</button><div id="route-options" hidden><button type="button" data-route="15">Ir para o esgoto · Parte 1</button><button type="button" data-route="16">Porta da polícia · Parte 2</button></div></div></div>
         <div id="notice" role="status" aria-live="polite"></div>
       </div>
       <div class="controls"><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button><button data-key="jump" class="jump">Saltar</button><button id="pause">Pausa</button><button id="wardrobe">Vestuário</button><button id="shop">Loja</button></div>
@@ -51,6 +51,8 @@
       <button class="choice" data-animal="chicken" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Galinha amarela · Loja</span></button>
       <button class="choice" data-animal="square" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Quadro · Loja</span></button>
       <button class="choice" data-animal="prisoner" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Prisioneiro 0936 · nível 15</span></button>
+      <button class="choice" data-animal="bandit" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Bandido de Rua · nível 17</span></button>
+      <button class="choice" data-animal="book" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro · Loja</span></button>
       <button class="choice" data-animal="apple" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Maçã · estrela do nível 13</span></button>
       <button class="choice" data-animal="crab" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Caranguejo · nível 10</span></button>
       <button class="choice" data-animal="kiwi" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Kiwi · Loja</span></button>
@@ -65,6 +67,7 @@
       <button class="choice shop-item" data-shop="chicken"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Galinha amarela</span><strong>900 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="square"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Quadro</span><strong>1400 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="kiwi"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Kiwi</span><strong>1000 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="book"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro</span><strong>700 estrelas</strong><small>Comprar</small></button>
     </div>
     <p id="shop-status" role="status" aria-live="polite"></p>
   </dialog>
@@ -80,6 +83,6 @@
     <div id="save-list" hidden></div>
     <p id="save-status" role="status" aria-live="polite"></p>
   </dialog>
-  <script src="game.js?v=21"></script>
+  <script src="game.js?v=22"></script>
 </body>
 </html>

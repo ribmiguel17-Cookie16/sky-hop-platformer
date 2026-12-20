@@ -18,3 +18,9 @@ canvas{image-rendering:auto}.controls{flex-wrap:wrap}#wardrobe{background:#40547
 .dance-buttons button{width:clamp(36px,7vw,68px);height:clamp(34px,6vw,55px);padding:0;font-size:clamp(20px,4vw,36px);background:#20354ceF;border:2px solid #a8dfe2;touch-action:manipulation}
 .dance-buttons button:active{background:#397e81}
 @media(max-width:480px){.dance-heading{padding:3px 6px;gap:5px}.dance-progress{height:4px;margin-top:2px}.dance-arrow{margin-top:2px;padding:0 7px}.dance-buttons{gap:5px}}
+
+#route-options:not([hidden]){display:grid;gap:8px;margin-top:12px}
+#route-options button{background:#356678;border-color:#76b9c3;padding:10px 14px}
+#route-options button:hover,#route-options button:focus-visible{background:#418194}
+.shop-items{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:480px){.shop-items{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -64,3 +64,7 @@ No fim do nível 13, a personagem sai da maçã e encontra um leão gigante no p
 No duelo do nível 14, tens 1,7 segundos por passo. Aos nove acertos chega um carro cinzento da polícia com luzes vermelhas e azuis. Ao venceres, a polícia leva-te e ao leão para celas diferentes. Desbloqueias a prisioneiro 0936, com roupa laranja. No nível 15, explora a prisão, a cantina e as celas e evita os polícias.
 
 No nível 15, as celas vão de Sela 0001 a Sela 0015. O único leão está na Sela 0008. Os prisioneiros das celas têm o número da respetiva sela e diferentes cabelos. Na cantina, os prisioneiros não mostram números. A personagem Prisioneiro 0936 mantém o número na camisola.
+
+Depois do nível 15, escolhe o esgoto (nível 16, parte 1) com ratos ou a porta da polícia (nível 16, parte 2) com carros da polícia num corredor. Ambos os caminhos chegam ao passeio do nível 17. Evita as pessoas grandes de camisola branca e calças pretas e apanha a estrela para desbloquear o Bandido de Rua.
+
+O Livro vermelho com cara e pernas custa 700 estrelas na Loja.
