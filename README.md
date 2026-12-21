@@ -89,6 +89,6 @@ O botão Todos os níveis permite regressar aos níveis já alcançados na parti
 
 A Moeda de Ouro custa 1300 estrelas e a Almofada custa 800. Ambas têm cara e pernas e ficam disponíveis no Vestuário depois da compra. Ao entrar no nível 21, recuperas as vidas até teres pelo menos três.
 
-O Coelho Rosa é grátis na Loja. Aceita as missões, chega ao nível 20, apanha 300 estrelas e termina um nível sem perder vidas. O progresso das missões pertence à partida e fica incluído quando a guardas.
+O Coelho Rosa é grátis na Loja. Aceita as missões, chega ao nível 20, apanha 300 estrelas e termina um nível sem perder vidas. As missões aparecem no ecrã e desaparecem quando são concluídas. As personagens Coelho Rosa obtidas na versão anterior foram retiradas para permitir fazer as novas missões.
 
-No fim do nível 21, entras no helicóptero. No nível 22, carrega em Ligar motor ou prime Espaço para ligar o motor na cabina.
+No fim do nível 21, entras no helicóptero e aterras na cidade. No nível 22, evita as pessoas com t-shirt branca e calções pretos e carrega no botão final ou prime E. A Pessoa da Cidade custa 1000 estrelas na Loja.

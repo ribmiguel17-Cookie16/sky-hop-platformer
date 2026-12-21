@@ -5,20 +5,30 @@ const ui = Object.fromEntries(['level','score','lives','overlay','message','hint
 const W = 960, H = 480, FLOOR = 410, STEP = 1/120;
 const keys = {left:false,right:false,jump:false};
 let state = 'ready', level = 0, score = 0, lives = 3, world, player, camera = 0, jumpQueued = false, clock = 0;
-const animals = ['dog','cat','bird','dolphin','hamster','banana','star','bloodStar','poop','rat','shooting','glasses','chicken','square','kiwi','crab','apple','prisoner','bandit','book','basketball','basketPlayer','goldCoin','pillow','pinkRabbit',...giftEvent.keys];
-const shopPrices={glasses:1000,chicken:900,square:1400,kiwi:1000,book:700,basketball:1000,basketPlayer:1500,goldCoin:1300,pillow:800,pinkRabbit:0,
+const animals = ['dog','cat','bird','dolphin','hamster','banana','star','bloodStar','poop','rat','shooting','glasses','chicken','square','kiwi','crab','apple','prisoner','bandit','book','basketball','basketPlayer','goldCoin','pillow','pinkRabbit','cityPerson',...giftEvent.keys];
+const shopPrices={glasses:1000,chicken:900,square:1400,kiwi:1000,book:700,basketball:1000,basketPlayer:1500,goldCoin:1300,pillow:800,pinkRabbit:0,cityPerson:1000,
   ...Object.fromEntries(giftEvent.keys.map(k=>[k,k==='santa'?1600:1000]))};
-const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro',kiwi:'Kiwi',book:'Livro',basketball:'Bola de Basquetebol',basketPlayer:'Jogador de Basquetebol',goldCoin:'Moeda de Ouro',pillow:'Almofada',pinkRabbit:'Coelho Rosa',...giftEvent.names};
+const shopNames={glasses:'Óculos',chicken:'Galinha amarela',square:'Quadro',kiwi:'Kiwi',book:'Livro',basketball:'Bola de Basquetebol',basketPlayer:'Jogador de Basquetebol',goldCoin:'Moeda de Ouro',pillow:'Almofada',pinkRabbit:'Coelho Rosa',cityPerson:'Pessoa da Cidade',...giftEvent.names};
 function ownsShop(kind){return giftEvent.keys.includes(kind)?giftEvent.owns(kind):!!purchases[kind];}
-let purchases={glasses:false,chicken:false,square:false,kiwi:false,book:false,basketball:false,basketPlayer:false,goldCoin:false,pillow:false,pinkRabbit:false}, spentStars=0, resumeAfterShop=false;
+let purchases={glasses:false,chicken:false,square:false,kiwi:false,book:false,basketball:false,basketPlayer:false,goldCoin:false,pillow:false,pinkRabbit:false,cityPerson:false}, spentStars=0, resumeAfterShop=false;
 function newRabbitMissions(){return {accepted:false,stars:0,level20:false,survived:false,cleanLevel:null};}
-let rabbitMissions=newRabbitMissions(), engineTime=0;
+let rabbitMissions=newRabbitMissions();
 function updateRabbitMissions(){
-  if(!rabbitMissions.accepted || purchases.pinkRabbit) return;
-  if(level>=20) rabbitMissions.level20=true;
-  if(rabbitMissions.level20 && rabbitMissions.stars>=300 && rabbitMissions.survived){
+  if(rabbitMissions.accepted && level>=20) rabbitMissions.level20=true;
+  if(rabbitMissions.accepted && !purchases.pinkRabbit && rabbitMissions.level20 && rabbitMissions.stars>=300 && rabbitMissions.survived){
     purchases.pinkRabbit=true;refreshChoices();notify('Coelho Rosa desbloqueado! Escolhe-o na Loja ou no Vestuário.');
   }
+  renderRabbitMissions();
+}
+function renderRabbitMissions(){
+  const panel=document.getElementById('rabbit-missions'),list=document.getElementById('rabbit-mission-list');
+  list.replaceChildren();panel.hidden=!rabbitMissions.accepted || purchases.pinkRabbit;
+  if(panel.hidden) return;
+  const tasks=[];
+  if(!rabbitMissions.level20) tasks.push('Chegar ao nível 20');
+  if(rabbitMissions.stars<300) tasks.push('Apanhar estrelas · '+rabbitMissions.stars+'/300');
+  if(!rabbitMissions.survived) tasks.push('Terminar um nível sem perder vidas');
+  for(const task of tasks){const item=document.createElement('li');item.textContent=task;list.append(item);}
 }
 function enterRabbitLevel(){
   if(rabbitMissions.accepted){rabbitMissions.cleanLevel=level;updateRabbitMissions();}
@@ -39,7 +49,7 @@ const danceDirections=['right','left','up','down'];
 const danceSymbols={right:'→',left:'←',up:'↑',down:'↓'};
 const danceLabels={right:'Direita',left:'Esquerda',up:'Cima',down:'Baixo'};
 let fallingBananas = [], runName = '', runId = '', menuResume = false;
-const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago','Sanita','Cano','Lata no oceano','Praia','Colina de lixo','Estrada','Dentro da maçã','Duelo de dança','Prisão','Esgoto','Corredor da polícia','Passeio','Estádio de basquetebol','Cestos','Saída do estádio','Rua','Helicóptero'];
+const levelNames = ['Terra','Estádio','Fundo do mar','Casota do hamster','Boca do gigante','Estômago','Sanita','Cano','Lata no oceano','Praia','Colina de lixo','Estrada','Dentro da maçã','Duelo de dança','Prisão','Esgoto','Corredor da polícia','Passeio','Estádio de basquetebol','Cestos','Saída do estádio','Rua','Cidade'];
 const layouts = [
   {width:3400,gaps:[[690,805],[1480,1600],[2350,2470]], ledges:[[340,325,145],[520,270,120],[910,315,155],[1150,265,150],[1340,330,105],[1710,320,150],[1950,265,150],[2180,320,125],[2580,320,160],[2820,270,150],[3060,325,130]]},
   {width:3900,gaps:[[580,700],[1210,1350],[1980,2120],[2780,2920],[3350,3480]], ledges:[[300,320,130],[460,265,100],[790,325,145],[1010,270,150],[1390,320,155],[1650,265,145],[1840,325,100],[2220,320,160],[2470,260,150],[2650,325,100],[3000,320,150],[3170,270,120],[3560,320,150]]},
@@ -63,7 +73,7 @@ const layouts = [
   {width:960,gaps:[],ledges:[]},
   {width:2500,gaps:[],ledges:[[450,325,145],[850,280,145],[1250,325,145],[1650,280,145],[2050,325,145]]},
   {width:8000,gaps:[[900,1020],[1860,1990],[2880,3010],[3920,4050],[5040,5170],[6120,6250],[7120,7250]],ledges:[[280,325,145],[520,270,145],[1080,320,145],[1320,265,145],[1570,325,110],[2050,320,145],[2290,265,145],[2500,325,110],[3070,320,145],[3310,265,145],[3550,325,145],[4110,320,145],[4350,265,145],[4600,320,145],[4800,270,145],[5230,320,145],[5470,265,145],[5700,320,145],[6310,320,145],[6550,265,145],[6800,320,145],[7310,320,145],[7570,265,145]]},
-  {width:960,gaps:[],ledges:[]}
+  {width:4100,gaps:[[760,900],[1550,1690],[2390,2530],[3260,3400]],ledges:[[250,325,145],[480,270,145],[940,320,145],[1180,265,145],[1390,325,110],[1740,320,145],[1980,265,145],[2200,325,110],[2570,320,145],[2810,265,145],[3030,325,110],[3440,320,145],[3680,265,145],[3890,325,100]]}
 ];
 function rampY(x){return FLOOR-Math.round(Math.max(0,Math.min(1,(x-220)/2800))*145);}
 function build() {
@@ -79,11 +89,11 @@ function build() {
   for (const [px,y,w] of l.ledges) solids.push({x:px,y,w,h:20});
   const stars = [];
   for (const [px,y,w] of l.ledges) for (let i=0;i<3;i++) stars.push({x:px+22+i*(w-44)/2,y:y-25,taken:false});
-  for (let px=90;![13,19,22].includes(level) && px<l.width-110;px+=105) {
+  for (let px=90;![13,19].includes(level) && px<l.width-110;px+=105) {
     if (!l.gaps.some(([a,b])=>px>a-35 && px<b+35)) stars.push({x:px,y:(level===10?rampY(px):FLOOR)-30,taken:false});
   }
   const balls = [];
-  for (let bx=420; ![13,19,20,21,22].includes(level) && bx<l.width-160; bx+=level===14?680:340) {
+  for (let bx=420; ![13,19,20,21].includes(level) && bx<l.width-160; bx+=level===14?680:340) {
     if (!l.gaps.some(([a,b])=>bx>a-85 && bx<b+85))
       balls.push({x:bx,home:bx,y:FLOOR-16,range:32,phase:bx*.01});
   }
@@ -175,7 +185,6 @@ function begin() {
     if(level===13){startDance();recordCheckpoint();return;}
     if(level===19){startCourt();recordCheckpoint();return;}
     if(level===21){lives=Math.max(lives,3);startChase();}
-    if(level===22){state='engine';engineTime=0;ui.overlay.hidden=true;hud();recordCheckpoint();return;}
   }
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();
   if(advancing) recordCheckpoint();
@@ -192,7 +201,7 @@ function setKey(key,down) {
 const map = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump'};
 window.addEventListener('keydown',e=>{
   if(document.getElementById('closet').open || document.getElementById('save-dialog').open || document.getElementById('shop-dialog').open || document.getElementById('gift-dialog').open || document.getElementById('levels-dialog').open) return;
-  if(state==='engine' && e.code==='Space'){e.preventDefault();if(!e.repeat) startEngine();return;}
+  if(state==='playing' && level===22 && e.code==='KeyE' && nearCityButton()){e.preventDefault();if(!e.repeat) finishCityLevel();return;}
   if(state==='dance' && danceKeys[e.code]){
     e.preventDefault();if(!e.repeat) answerDance(danceKeys[e.code]);return;
   }
@@ -344,6 +353,7 @@ function update(dt) {
     if(lives<=0){state='over';overlay('Fim do jogo','Recomeça a aventura.','Jogar outra vez');}
     else {resetPlayer();enterRabbitLevel();}
   } else if(p.x+p.w>=world.flag) {
+    if(level===22) return;
     clearKeys();finishRabbitLevel();
     if(level===20){state='streetExit';transitionTime=0;ui.overlay.hidden=true;}
     else if(level===21){state='helicopter';transitionTime=0;ui.overlay.hidden=true;}
@@ -373,9 +383,10 @@ function startChase(){
   chase={remaining:120,front:-240,lastSecond:120};
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';clearKeys();hud();
 }
-function startEngine(){
-  if(state!=='engine') return;
-  state='engineStarting';engineTime=0;gameAudio.star();
+function nearCityButton(){return level===22 && player && player.x+player.w>=world.flag-70;}
+function finishCityLevel(){
+  if(state!=='playing' || !nearCityButton()) return;
+  finishRabbitLevel();clearKeys();state='won';overlay('Nível 22 concluído!','Chegaste ao botão da cidade. Estrelas recolhidas: '+score,'Jogar outra vez');
 }
 function startCourt(){
   court={x:250,y:FLOOR,vy:0,ground:true,face:1,time:0,shot:null,hits:0,misses:0,feedback:'',feedbackTime:0};
@@ -859,6 +870,17 @@ function civilianArt(t=0,variant=0,scale=1){
   oval(0,7,8,9,skin);oval(0,0,8,4,hair);
   circle(-3,6,1.2,'#44343a');circle(3,6,1.2,'#44343a');
 }
+function cityPersonArt(t=0){
+  const skin='#b97956',step=Math.sin(t*9)*2;
+  oval(-5,29+step,3.8,6,skin);oval(5,29-step,3.8,6,skin);
+  oval(-6,35+step,5,2.4,'#303a48');oval(6,35-step,5,2.4,'#303a48');
+  rect(-9,21,8,7,'#202632');rect(1,21,8,7,'#202632');
+  oval(-10,18,3.5,7,skin,-.18);oval(10,18,3.5,7,skin,.18);
+  polygon([[-7,12],[-12,16],[-9,19],[-7,18],[-8,23],[8,23],[7,18],[9,19],[12,16],[7,12]],'#f6f7fa');
+  oval(0,7,8,9,skin);oval(0,0,8,4,'#42343a');
+  circle(-3,6,1.2,'#352c30');circle(3,6,1.2,'#352c30');
+  curve([-3,10,-1,12,1,12,3,10],'#774b3d',1.2);
+}
 function crowdStreetRoom(){
   streetRoom();
   for(let row=0;row<2;row++) for(let i=-1;i<25;i++){
@@ -905,32 +927,6 @@ function helicopterScene(){
   const px=110+(x-5-110)*Math.min(1,t*1.35);
   if(t<.82) drawAnimal(animal,px,360,1,clock);
   ctx.fillStyle='#263a50';ctx.font='bold 22px system-ui';ctx.textAlign='left';ctx.fillText('A entrar no helicóptero',24,30);
-}
-function cockpitScene(){
-  const running=state==='engineStarting' || state==='won',v=state==='won'?1:running?Math.min(1,engineTime/2.5):0;
-  const sky=ctx.createLinearGradient(0,0,0,310);sky.addColorStop(0,'#427eb4');sky.addColorStop(1,'#bde5ed');
-  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);circle(760,61,24,'#ffe0a0');
-  for(let i=0;i<32;i++){
-    const x=i*34-20,h=28+(i*37%75);rect(x,235-h,29,h,'#667f97');
-    for(let j=0;j<3;j++) rect(x+5+j*8,240-h,4,Math.max(3,h-14),'#829bb0');
-  }
-  polygon([[0,230],[160,205],[340,232],[540,207],[760,228],[960,199],[960,330],[0,330]],'#657c85');
-  polygon([[0,0],[W,0],[W,24],[0,24]],'#344759');
-  polygon([[0,0],[85,0],[162,280],[0,312]],'#344759');
-  polygon([[W,0],[875,0],[798,280],[W,312]],'#344759');
-  polygon([[464,0],[487,0],[509,260],[478,260]],'#41566a');
-  polygon([[0,290],[160,252],[800,252],[W,290],[W,H],[0,H]],'#394b5e');
-  polygon([[145,269],[815,269],[905,414],[55,414]],'#526a80');
-  for(let i=0;i<4;i++){
-    const x=230+i*165;circle(x,320,31,'#26394b');circle(x,320,26,'#182a39');
-    for(let j=0;j<9;j++){const a=2.3+j*.48;circle(x+20*Math.cos(a),320+20*Math.sin(a),1.8,'#a9c5d0');}
-    const a=2.4+v*(2.5+i*.1);curve([x,320,x+5*Math.cos(a),320+5*Math.sin(a),x+13*Math.cos(a),320+13*Math.sin(a),x+18*Math.cos(a),320+18*Math.sin(a)],v?'#74e3ac':'#f3bb70',2.5);
-  }
-  rect(390,374,180,51,'#26394b');rect(399,381,162,36,'#1d3344');
-  ctx.fillStyle=v?'#78e2aa':'#f6c478';ctx.font='bold 16px system-ui';ctx.textAlign='center';
-  ctx.fillText(v>=1?'MOTOR LIGADO':running?'A LIGAR…':'MOTOR DESLIGADO',480,404);
-  rect(0,432,W,48,'#2c3d50');
-  ctx.fillStyle='#e2f1f5';ctx.font='bold 20px system-ui';ctx.textAlign='left';ctx.fillText('Cabina do helicóptero',105,55);
 }
 function basketHoop(x=760,y=220){
   rect(x+28,y-50,7,130,'#566779');rect(x+1,y-55,47,50,'#677e94');
@@ -1307,6 +1303,7 @@ function backdrop() {
   if(level===19){fanStands();return;}
   if(level===20){basketArenaRoom();return;}
   if(level===21){crowdStreetRoom();return;}
+  if(level===22){streetRoom();return;}
   if(level===18){basketArenaRoom();return;}
   if(level===15){pipeRoom();return;}
   if(level===16){policeCorridor();return;}
@@ -1483,8 +1480,8 @@ function drawAnimal(kind,x,y,face,t) {
     oval(-5,12,1.7,2.3,'#354558');oval(5,12,1.7,2.3,'#354558');
     curve([-4,17,-2,20,2,20,4,17],'#354558',1.5);
   } else if(kind==='pinkRabbit'){
-    curve([-7,26,-8,30,-10,34,-13,35],'#d36a9c',3.5);
-    curve([7,26,8,30,10,34,13,35],'#d36a9c',3.5);
+    oval(-7,28+step,6,7,'#dc79a7',-.3);oval(7,28-step,6,7,'#dc79a7',.3);
+    oval(-10,34+step,7,3.5,'#f3a5c9');oval(10,34-step,7,3.5,'#f3a5c9');
     oval(-7,0,4.7,14,'#dc79a7',-.19);oval(7,-1,4.7,15,'#dc79a7',.19);
     oval(-7,-1,2.4,10,'#ffc4df',-.19);oval(7,-2,2.4,11,'#ffc4df',.19);
     oval(0,20,12,12,'#e989b4');oval(0,12,13,11,'#f5a1c8');
@@ -1492,6 +1489,8 @@ function drawAnimal(kind,x,y,face,t) {
     oval(-5,11,1.8,2.6,'#55354b');oval(5,11,1.8,2.6,'#55354b');
     oval(0,15,2.2,1.5,'#c45b8b');curve([-3,18,-1,20,1,20,3,18],'#854965',1.4);
     oval(-9,16,2.5,1.5,'#e57fa9');oval(9,16,2.5,1.5,'#e57fa9');
+  } else if(kind==='cityPerson'){
+    cityPersonArt(t);
   } else if(kind==='prisoner'){
     prisonerArt(t);
   } else if(kind==='apple'){
@@ -1737,7 +1736,6 @@ function intestineScene() {
 }
 function draw() {
   if(state==='helicopter'){helicopterScene();return;}
-  if(level===22){cockpitScene();return;}
   if(state==='streetExit'){streetExitScene();return;}
   if(state==='arena' || state==='courtArrival'){basketTransition();return;}
   if(level===19){courtScene();return;}
@@ -1836,7 +1834,10 @@ function draw() {
     ctx.fillText(s.kind==='bandit'?'Bandido de Rua':s.kind==='apple'?'Maçã':brown?'Cócó':'Golfinho',s.x,y-29);
   }
   const flagY=level===10?rampY(world.flag):FLOOR;
-  if(level===20){
+  if(level===22){
+    rect(world.flag-8,FLOOR-38,42,38,'#43566b');rect(world.flag-3,FLOOR-34,32,19,'#b74550');
+    rect(world.flag+2,FLOOR-32,22,12,'#f27673');
+  }else if(level===20){
     rect(world.flag-10,FLOOR-110,68,110,'#43566b');rect(world.flag-4,FLOOR-104,56,104,'#7995a6');
     rect(world.flag+38,FLOOR-52,8,5,'#e1c47b');
   }else if(level!==16){
@@ -1856,6 +1857,7 @@ function draw() {
     else if(level===14) officerArt(ball.x,FLOOR-36,1,clock);
     else if(level===16){ctx.save();ctx.translate(ball.x,FLOOR-25);ctx.scale(.65,.65);policeCar(0,0,clock);ctx.restore();}
     else if(level===17){ctx.save();ctx.translate(ball.x,FLOOR-59);ctx.scale(1.65,1.65);banditArt(clock);ctx.restore();}
+    else if(level===22) cityPersonAt(ball.x,FLOOR-36,clock);
     else football(ball);
   }
   if(level===10) for(const o of trashObjects){
@@ -1879,6 +1881,7 @@ function draw() {
     drawAnimal(animal,p.x+p.w/2,p.y+bob,p.face,clock);
   ctx.restore();
 }
+function cityPersonAt(x,y,t){ctx.save();ctx.translate(x,y);cityPersonArt(t);ctx.restore();}
 const saveDialog=document.getElementById('save-dialog');
 const nameForm=document.getElementById('name-form');
 const saveList=document.getElementById('save-list');
@@ -1887,6 +1890,28 @@ const saveStatus=document.getElementById('save-status');
 let menuView='new';
 const saveKey='pets-hobby-saves-v1';
 const checkpointKey='pets-hobby-checkpoints-v1';
+const RABBIT_REVISION=2;
+function migrateRabbitData(data){
+  if(!data || data.rabbitRevision===RABBIT_REVISION) return data;
+  const migrated={...data,rabbitRevision:RABBIT_REVISION};
+  if(data.purchases?.pinkRabbit){
+    migrated.purchases={...data.purchases,pinkRabbit:false};
+    migrated.rabbitMissions=newRabbitMissions();
+    if(data.animal==='pinkRabbit') migrated.animal='dog';
+  }
+  return migrated;
+}
+function migrateRabbitStorage(){
+  try{
+    const saves=readSaves();
+    if(saves.some(s=>s.rabbitRevision!==RABBIT_REVISION)) localStorage.setItem(saveKey,JSON.stringify(saves.map(migrateRabbitData)));
+    const checkpoints=readCheckpoints();let changed=false;
+    for(const entries of Object.values(checkpoints)) for(const [n,data] of Object.entries(entries)){
+      if(data.rabbitRevision!==RABBIT_REVISION){entries[n]=migrateRabbitData(data);changed=true;}
+    }
+    if(changed) writeCheckpoints(checkpoints);
+  }catch{}
+}
 function readCheckpoints(){
   try{return JSON.parse(localStorage.getItem(checkpointKey)||'{}')||{};}catch{return {};}
 }
@@ -1902,7 +1927,7 @@ function seedCheckpoints(){
   if(all[runId] && Object.keys(all[runId]).length) return;
   const base=snapshot(),entries={};
   for(let n=0;n<=level;n++){
-    const entry={...base,level:n,state:n===13?'dance':n===19?'hoops':n===22?'engine':'playing',
+    const entry={...base,level:n,state:n===13?'dance':n===19?'hoops':'playing',
       player:{x:65,y:FLOOR-36,w:26,h:36,vx:0,vy:0,ground:false,face:1,coyote:0},
       camera:0,clock:0,stars:[],balls:[],special:null,fallingBananas:[],trashObjects:[],
       levelTime:0,bananaTimer:0,invulnerable:0,transitionTime:0,trashTimer:0,
@@ -1935,7 +1960,7 @@ function selectLevel(n){
   const current=snapshot(),unlocks={...entry.unlocks},owned={...entry.purchases};
   for(const [k,v] of Object.entries(current.unlocks||{})) if(v) unlocks[k]=true;
   for(const [k,v] of Object.entries(current.purchases||{})) if(v) owned[k]=true;
-  const data={...entry,id:runId,name:runName,unlocks,purchases:owned,rabbitMissions:{...rabbitMissions,cleanLevel:entry.player?.x<=70?n:null},
+  const data={...entry,rabbitRevision:RABBIT_REVISION,id:runId,name:runName,unlocks,purchases:owned,rabbitMissions:{...rabbitMissions,cleanLevel:entry.player?.x<=70?n:null},
     score:Math.max(entry.score,current.score),spentStars:Math.max(entry.spentStars||0,current.spentStars||0),
     animal:current.animal};
   loadRun(data);
@@ -1974,13 +1999,13 @@ function showMenu(view) {
 function startNewRun(name) {
   runId=newId();runName=name;level=0;score=0;lives=3;
   dolphinUnlocked=hamsterUnlocked=bananaUnlocked=starUnlocked=poopUnlocked=ratUnlocked=shootingUnlocked=crabUnlocked=appleUnlocked=prisonerUnlocked=banditUnlocked=bloodUnlocked=false;animal='dog';chase=null;
-  purchases={glasses:false,chicken:false,square:false,kiwi:false,book:false,basketball:false,basketPlayer:false,goldCoin:false,pillow:false,pinkRabbit:false};spentStars=0;court=null;rabbitMissions=newRabbitMissions();engineTime=0;
+  purchases={glasses:false,chicken:false,square:false,kiwi:false,book:false,basketball:false,basketPlayer:false,goldCoin:false,pillow:false,pinkRabbit:false,cityPerson:false};spentStars=0;court=null;rabbitMissions=newRabbitMissions();renderRabbitMissions();
   resetLevelExtras();build();clearKeys();refreshChoices();
   state='playing';ui.overlay.hidden=true;ui.pause.textContent='Pausa';hud();updateRunLabel();recordCheckpoint();
 }
 function snapshot() {
   return {
-    version:1,id:runId,name:runName,updated:Date.now(),level,score,lives,animal,spentStars,purchases:{...purchases},rabbitMissions:{...rabbitMissions},engineTime,
+    version:1,rabbitRevision:RABBIT_REVISION,id:runId,name:runName,updated:Date.now(),level,score,lives,animal,spentStars,purchases:{...purchases},rabbitMissions:{...rabbitMissions},
     unlocks:{dolphin:dolphinUnlocked,hamster:hamsterUnlocked,banana:bananaUnlocked,star:starUnlocked,blood:bloodUnlocked,poop:poopUnlocked,rat:ratUnlocked,shooting:shootingUnlocked,crab:crabUnlocked,apple:appleUnlocked,prisoner:prisonerUnlocked,bandit:banditUnlocked},
     state:state==='paused'?pausedFrom:state,player:{...player},camera,clock,dance:{...dance},court:court?{...court,shot:court.shot?{...court.shot}:null}:null,chase:chase?{...chase}:null,
     stars:world.stars.map(s=>s.taken),balls:world.balls.map(b=>b.x),
@@ -2001,13 +2026,15 @@ function saveRun(name) {
   } catch {saveStatus.textContent='Não foi possível guardar. Verifica o armazenamento do navegador.';}
 }
 function loadRun(data) {
+  data=migrateRabbitData(data);
   if(!data || data.version!==1 || !Number.isInteger(data.level) || !layouts[data.level] ||
     !data.player || !Array.isArray(data.stars) || !['playing','next','route','merge','giant','digest','intestine','ocean','beach','bin','road','apple','lion','dance','danceLost','arrest','arena','courtArrival','hoops','courtLost','streetExit','chaseLost','helicopter','engine','engineStarting','over','won'].includes(data.state)) {
     saveStatus.textContent='Este jogo guardado não pode ser aberto.';return;
   }
   runId=data.id;runName=data.name;level=data.level;score=data.score;lives=data.lives;
   purchases={glasses:!!data.purchases?.glasses,chicken:!!data.purchases?.chicken,square:!!data.purchases?.square,kiwi:!!data.purchases?.kiwi,book:!!data.purchases?.book,basketball:!!data.purchases?.basketball,basketPlayer:!!data.purchases?.basketPlayer,goldCoin:!!data.purchases?.goldCoin,pillow:!!data.purchases?.pillow,pinkRabbit:!!data.purchases?.pinkRabbit};
-  rabbitMissions={...newRabbitMissions(),...data.rabbitMissions};engineTime=data.engineTime||0;
+  purchases.cityPerson=!!data.purchases?.cityPerson;
+  rabbitMissions={...newRabbitMissions(),...data.rabbitMissions};
   spentStars=Number.isFinite(data.spentStars)?Math.max(0,Math.min(score,data.spentStars)):0;
   dolphinUnlocked=!!data.unlocks?.dolphin;hamsterUnlocked=!!data.unlocks?.hamster;
   bananaUnlocked=!!data.unlocks?.banana || level>5 ||
@@ -2038,6 +2065,9 @@ function loadRun(data) {
   chase=data.chase?{...data.chase}:null;
   trashObjects=Array.isArray(data.trashObjects)?data.trashObjects.map(o=>({...o})):[];
   state=data.state;clearKeys();updateRabbitMissions();refreshChoices();hud();updateRunLabel();
+  if(level===22 && (state==='engine' || state==='engineStarting' || (state==='won' && data.overlay?.title==='Motor ligado!'))){
+    state='playing';resetPlayer();enterRabbitLevel();
+  }
   if(state==='won' && level===5){state='intestine';intestineTime=0;}
   if(state==='won' && level===6){state='next';overlay('Nível concluído!','Entra no cano.','Entrar no nível 8');}
   if(state==='won' && level===8){state='beach';beachTime=0;}
@@ -2186,7 +2216,7 @@ function refreshChoices() {
     const preview=button.querySelector('canvas'), original=ctx;
     ctx=preview.getContext('2d');
     ctx.clearRect(0,0,preview.width,preview.height);
-    ctx.save();ctx.translate(58,12);ctx.scale(1.7,1.7);
+    ctx.save();ctx.translate(58,kind==='pinkRabbit'?28:12);ctx.scale(kind==='pinkRabbit'?1.45:1.7,kind==='pinkRabbit'?1.45:1.7);
     drawAnimal(kind,0,0,1,0);ctx.restore();ctx=original;
   }
 }
@@ -2209,8 +2239,6 @@ const shopDialog=document.getElementById('shop-dialog');
 const shopButtons=[...document.querySelectorAll('[data-shop]')];
 function refreshShop() {
   document.getElementById('shop-balance').textContent='Disponíveis: '+balance()+' estrelas · Total recolhido: '+score;
-  document.getElementById('rabbit-progress').textContent=!rabbitMissions.accepted?'Missões grátis: chegar ao nível 20, apanhar 300 estrelas e terminar um nível sem perder uma vida.' :purchases.pinkRabbit?'As três missões estão concluídas.'
-    :'Missões do Coelho Rosa · Nível 20: '+(rabbitMissions.level20?'✓':'por alcançar')+' · Estrelas: '+rabbitMissions.stars+'/300 · Terminar um nível sem perder vidas: '+(rabbitMissions.survived?'✓':'por fazer');
   for(const button of shopButtons) {
     const kind=button.dataset.shop, owned=ownsShop(kind);
     button.hidden=giftEvent.keys.includes(kind) && giftEvent.houseOpen();
@@ -2219,7 +2247,7 @@ function refreshShop() {
     if(kind==='pinkRabbit' && !owned){button.disabled=!runId || rabbitMissions.accepted;button.querySelector('small').textContent=rabbitMissions.accepted?'Missões em curso':'Aceitar missões';}
     const preview=button.querySelector('canvas'), original=ctx;
     ctx=preview.getContext('2d');ctx.clearRect(0,0,preview.width,preview.height);
-    ctx.save();ctx.translate(58,12);ctx.scale(1.7,1.7);
+    ctx.save();ctx.translate(58,kind==='pinkRabbit'?28:12);ctx.scale(kind==='pinkRabbit'?1.45:1.7,kind==='pinkRabbit'?1.45:1.7);
     drawAnimal(kind,0,0,1,0);ctx.restore();ctx=original;
   }
 }
@@ -2245,7 +2273,7 @@ for(const button of shopButtons) button.addEventListener('click',()=>{
     rabbitMissions={...newRabbitMissions(),accepted:true,level20:!!readCheckpoints()[runId]?.[20]};
     if(state==='paused' && pausedFrom==='playing' && player.x<=70) rabbitMissions.cleanLevel=level;
     updateRabbitMissions();refreshShop();
-    document.getElementById('shop-status').textContent='Missões aceites! Consulta o progresso na Loja.';return;
+    document.getElementById('shop-status').textContent='Missões aceites! O progresso aparece no ecrã do jogo.';return;
   }
   if(giftEvent.keys.includes(kind) && giftEvent.houseOpen()) return;
   if(balance()<shopPrices[kind]) return;
@@ -2332,22 +2360,18 @@ levelsDialog.addEventListener('close',()=>{
 document.querySelectorAll('[data-dance]').forEach(button=>button.addEventListener('click',()=>answerDance(button.dataset.dance)));
 document.querySelectorAll('[data-route]').forEach(button=>button.addEventListener('click',()=>chooseRoute(Number(button.dataset.route))));
 document.getElementById('court-shoot').addEventListener('click',shootCourt);
-document.getElementById('engine-start').addEventListener('click',startEngine);
-refreshChoices();build();hud();updateRunLabel();syncDanceUI();
+document.getElementById('city-finish').addEventListener('click',finishCityLevel);
+migrateRabbitStorage();renderRabbitMissions();refreshChoices();build();hud();updateRunLabel();syncDanceUI();
 let last=0,acc=0;
 function frame(t) {
   if(!last) last=t;
   const elapsed=Math.min(.05,(t-last)/1000);last=t;clock+=elapsed;
   gameAudio.setActive(['playing','dance','hoops','giant','digest','intestine','ocean','beach','bin','road','apple','lion','arrest','merge','arena','courtArrival','streetExit'].includes(state) && !saveDialog.open);
   document.getElementById('court-shoot').hidden=state!=='hoops';
-  document.getElementById('engine-start').hidden=state!=='engine';
+  document.getElementById('city-finish').hidden=state!=='playing' || !nearCityButton();
   if(state==='helicopter' && !saveDialog.open){
     transitionTime+=elapsed;
-    if(transitionTime>=4){state='next';overlay('Nível 22 · Helicóptero','Entra na cabina e tenta ligar o motor.','Entrar no helicóptero');}
-  }
-  if(state==='engineStarting' && !saveDialog.open){
-    engineTime+=elapsed;
-    if(engineTime>=2.5){finishRabbitLevel();state='won';overlay('Motor ligado!','Terminaste o nível 22. Estrelas recolhidas: '+score,'Jogar outra vez');}
+    if(transitionTime>=4){state='next';overlay('Nível 22 · Cidade','O helicóptero aterrou na cidade. Evita as pessoas e chega ao botão final.','Entrar na cidade');}
   }
   if(state==='streetExit' && !saveDialog.open){
     transitionTime+=elapsed;
