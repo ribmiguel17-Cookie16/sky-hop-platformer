@@ -88,3 +88,7 @@ No nível 19, os adeptos enchem o fundo da bancada. Depois dos cestos, atravessa
 O botão Todos os níveis permite regressar aos níveis já alcançados na partida atual. Os níveis seguintes ficam bloqueados. O progresso dos níveis fica neste navegador.
 
 A Moeda de Ouro custa 1300 estrelas e a Almofada custa 800. Ambas têm cara e pernas e ficam disponíveis no Vestuário depois da compra. Ao entrar no nível 21, recuperas as vidas até teres pelo menos três.
+
+O Coelho Rosa é grátis na Loja. Aceita as missões, chega ao nível 20, apanha 300 estrelas e termina um nível sem perder vidas. O progresso das missões pertence à partida e fica incluído quando a guardas.
+
+No fim do nível 21, entras no helicóptero. No nível 22, carrega em Ligar motor ou prime Espaço para ligar o motor na cabina.

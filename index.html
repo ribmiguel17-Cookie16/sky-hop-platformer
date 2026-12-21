@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18243b">
   <title>Pet's Hobby</title>
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 29</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 21 e troca estrelas por personagens na Loja.</p></header>
+    <header><div class="eyebrow">ARCADE · PLATAFORMAS · VERSÃO 30</div><h1>Pet's Hobby</h1><p>Explora novos caminhos até ao nível 22 e desbloqueia personagens na Loja.</p></header>
     <nav class="save-tools" aria-label="Partidas"><button id="new-game">Novo jogo</button><button id="save-game">Guardar jogo</button><button id="saved-games">Jogos salvos</button><button id="gift-house">Casa dos Presentes</button><span id="current-game">Sem partida</span></nav>
     <section id="game" class="game" aria-label="Jogo Pet's Hobby">
       <div class="hud"><span id="level">Nível 1</span><span id="score">★ 0</span><span id="lives">Vidas 3</span></div>
       <div class="stage">
         <canvas id="screen" width="960" height="480" aria-label="Área do jogo"></canvas>
+        <button id="engine-start" class="engine-start" type="button" hidden>Ligar motor</button>
         <div id="dance-panel" class="dance-panel" hidden>
           <div class="dance-heading"><strong id="dance-count"></strong><span id="dance-clock"></span></div>
           <div class="dance-progress"><div id="dance-timer"></div></div>
@@ -65,6 +66,7 @@
       <button class="choice" data-animal="book" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro · Loja</span></button>
       <button class="choice" data-animal="goldCoin" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Moeda de Ouro · Loja</span></button>
       <button class="choice" data-animal="pillow" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Almofada · Loja</span></button>
+      <button class="choice" data-animal="pinkRabbit" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Coelho Rosa · Loja</span></button>
       <button class="choice" data-animal="apple" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Maçã · estrela do nível 13</span></button>
       <button class="choice" data-animal="crab" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Caranguejo · nível 10</span></button>
       <button class="choice" data-animal="kiwi" aria-pressed="false" disabled><canvas width="120" height="90" aria-hidden="true"></canvas><span>Kiwi · Loja</span></button>
@@ -98,7 +100,9 @@
       <button class="choice shop-item" data-shop="book"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Livro</span><strong>700 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="goldCoin"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Moeda de Ouro</span><strong>1300 estrelas</strong><small>Comprar</small></button>
       <button class="choice shop-item" data-shop="pillow"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Almofada</span><strong>800 estrelas</strong><small>Comprar</small></button>
+      <button class="choice shop-item" data-shop="pinkRabbit"><canvas width="120" height="90" aria-hidden="true"></canvas><span>Coelho Rosa</span><strong>Grátis</strong><small>Aceitar missões</small><em>Precisas de fazer missões para o conseguir.</em></button>
     </div>
+    <p id="rabbit-progress" role="status" aria-live="polite"></p>
     <p id="shop-status" role="status" aria-live="polite"></p>
   </dialog>
   <dialog id="save-dialog" aria-labelledby="save-title">
@@ -118,8 +122,8 @@
     <p>Escolhe um nível que já alcançaste nesta partida. Os níveis seguintes ficam bloqueados.</p>
     <div id="levels-list" class="levels-list"></div>
   </dialog>
-  <script src="audio.js?v=29"></script>
-  <script src="gifts.js?v=29"></script>
-  <script src="game.js?v=29"></script>
+  <script src="audio.js?v=30"></script>
+  <script src="gifts.js?v=30"></script>
+  <script src="game.js?v=30"></script>
 </body>
 </html>

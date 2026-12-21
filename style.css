@@ -55,3 +55,9 @@ canvas{image-rendering:auto}.controls{flex-wrap:wrap}#wardrobe{background:#40547
 .levels-list button{text-align:left;padding:10px 12px}
 .levels-list button:disabled{opacity:.48;cursor:not-allowed}
 @media(max-width:480px){.levels-list{grid-template-columns:1fr}}
+
+.engine-start{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#d64e55;border:2px solid #ffb1a2;color:#fff;padding:6px 16px;box-shadow:0 3px 0 #812c36;z-index:1;touch-action:manipulation}
+.engine-start:hover,.engine-start:focus-visible{background:#b93d48}
+.shop-item em{font-size:.72rem;font-style:normal;color:#f6cb83}
+#rabbit-progress:empty{display:none}
+#rabbit-progress{font-size:.9rem;color:#a7ead8;line-height:1.5}
